@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER // 일반 사용자
+  ADMIN // 관리자
+}
+
+// 1. 사용자 & 설정 
+model User {
+  id              String   @id @default(uuid())
+  email           String   @unique
+  password        String?
+  nickname        String   @unique
+  avatarUrl       String?
+  bio             String?
+  country         String
+  language        String   @default("en")
+  provider        String   @default("LOCAL") // GOOGLE, LOCAL
+  providerId      String?
+  privacyAgreedAt DateTime
+  termsAgreedAt   DateTime
+  createdAt       DateTime @default(now())
+  role            UserRole @default(USER)
+
+  signs Sign[]
+
+  posts        Post[]
+  postComments PostComment[]
+
+  incidents        Incident[]
+  incidentComments IncidentComment[]
+
+  chatRoomHost         ChatRoom[]    @relation("ChatRoomHost")
+  chatMessages         ChatMessage[]
+  chatRoomParticipants ChatRoom[]    @relation("ChatRoomParticipants")
+
+  reportsReceived  Report[] @relation("ReportTarget") // 내가 받은 신고들
+  reportsSubmitted Report[] @relation("Reporter") // 내가 남긴 신고들
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+
+// 2. 글로벌 반대 협정 
+model Pact {
+  id           String @id @default(uuid())
+  serialNumber Int    @unique @default(autoincrement()) // 고유 번호
+  title        String
+  statement    String
+
+  signs     Sign[]
+  createdAt DateTime @default(now())
+}
+
+model Sign {
+  id     String @id @default(uuid())
+  userId String
+  pactId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pact Pact @relation(fields: [pactId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) // 서명한 시각 
+
+  @@unique([userId, pactId]) // 중복 서명 방지
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+
+// 3. 뉴스 & 토론 게시글
+model Post {
+  id          String        @id @default(uuid())
+  title       String
+  content     String        @db.Text
+  thumbnail   String? // 썸네일 이미지
+  externalUrl String? // 외부 링크 URL
+  authorId    String
+  author      User          @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  comments    PostComment[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model PostComment {
+  id        String   @id @default(uuid())
+  content   String   @db.Text
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+
+// 4. AI 사고 제보
+enum IncidentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model Incident {
+  id          String            @id @default(uuid())
+  title       String
+  summary     String            @db.Text
+  category    String
+  occurredAt  DateTime // 실제 사건 발생일
+  country     String // 사건 발생 국가명
+  impactScale String? // (예: "12,000 jobs cut", "$4.5M lost")
+  sourceUrl   String? // 기사 또는 증거 링크
+  status      IncidentStatus    @default(PENDING)
+  authorId    String
+  author      User              @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  comments    IncidentComment[]
+}
+
+model IncidentComment {
+  id         String   @id @default(uuid())
+  content    String   @db.Text
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+
+  @@index([incidentId])
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+
+// 5. 실시간 단체 대화방 
+model ChatRoom {
+  id           String        @id @default(uuid())
+  name         String
+  description  String
+  messages     ChatMessage[]
+  createdAt    DateTime      @default(now())
+  hostId       String?
+  host         User?         @relation("ChatRoomHost", fields: [hostId], references: [id], onDelete: SetNull)
+  participants User[]        @relation("ChatRoomParticipants")
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  content   String?  @db.Text
+  imageUrl  String?
+  roomId    String
+  room      ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User?    @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+
+
+enum ReportStatus {
+  PENDING
+  COMPLETED
+}
+
+
+// 6. 유저 신고하기
+model Report {
+  id     String  @id @default(uuid())
+  reason String // 신고 사유 
+  detail String? // 상세 내용
+  status ReportStatus
+
+  // 신고당한 유저 
+  targetId String?
+  target   User?   @relation("ReportTarget", fields: [targetId], references: [id], onDelete: SetNull)
+
+  // 신고한 유저 
+  reporterId String?
+  reporter   User?   @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([targetId])
+  @@index([reporterId])
+}
