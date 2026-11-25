@@ -16,8 +16,4 @@ export class UpdateUserDto {
   @IsString()
   @IsOptional()
   country?: string;
-
-  @IsString()
-  @IsOptional()
-  language?: string;
 }

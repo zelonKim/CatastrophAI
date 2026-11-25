@@ -21,7 +21,6 @@ model User {
   avatarUrl       String?
   bio             String?
   country         String
-  language        String   @default("en")
   provider        String   @default("LOCAL") // GOOGLE, LOCAL
   providerId      String?
   privacyAgreedAt DateTime
@@ -47,7 +46,7 @@ model User {
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-// 2. 글로벌 반대 협정 
+// 2. 글로벌 협정 
 model Pact {
   id           String @id @default(uuid())
   serialNumber Int    @unique @default(autoincrement()) // 고유 번호
@@ -73,7 +72,7 @@ model Sign {
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-// 3. 뉴스 & 토론 게시글
+// 3. 포럼 게시글
 model Post {
   id          String        @id @default(uuid())
   title       String
@@ -162,16 +161,14 @@ model ChatMessage {
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-
 enum ReportStatus {
   PENDING
   COMPLETED
 }
 
-
 // 6. 유저 신고하기
 model Report {
-  id     String  @id @default(uuid())
+  id     String       @id @default(uuid())
   reason String // 신고 사유 
   detail String? // 상세 내용
   status ReportStatus

@@ -1,0 +1,280 @@
+// app/page.tsx
+import FooterNavbar from "@/components/FooterNavbar";
+import HeaderNavbar from "@/components/HeaderNavbar";
+
+import Link from "next/link";
+
+export default function HomePage() {
+  // 추후 백엔드 API(/pacts, /incidents 등)와 연동할 예시 데이터
+  const featuredPact = {
+    id: "pact-001",
+    title: "Global Moratorium on Unregulated Frontier AI Deployment",
+    description:
+      "We demand immediate transparency, mandatory third-party safety audits, and legal accountability before deploying autonomous AI systems into critical infrastructure.",
+    signaturesCount: 14820,
+    targetCount: 50000,
+  };
+
+  const recentIncidents = [
+    {
+      id: "inc-101",
+      category: "MISINFORMATION",
+      status: "VERIFIED",
+      title: "Deepfake Voice Scam Impersonating Emergency Services",
+      summary:
+        "Automated voice cloning model used at scale to intercept emergency dispatch lines across multiple municipalities.",
+      reportedAt: "2 hours ago",
+    },
+    {
+      id: "inc-102",
+      category: "LABOR & ECONOMY",
+      status: "VERIFIED",
+      title: "Mass Layoffs Replaced by Unaudited Automated Triage",
+      summary:
+        "Over 3,000 customer support and claims specialists terminated without human-in-the-loop oversight protocols.",
+      reportedAt: "5 hours ago",
+    },
+    {
+      id: "inc-103",
+      category: "PRIVACY BREACH",
+      status: "PENDING",
+      title: "Unauthorized Scraping of Private Medical Records for Training",
+      summary:
+        "Dataset leak reveals millions of patient diagnostics ingested into open-weight foundation models.",
+      reportedAt: "1 day ago",
+    },
+  ];
+
+  const progressPercentage = Math.min(
+    Math.round((featuredPact.signaturesCount / featuredPact.targetCount) * 100),
+    100,
+  );
+
+  return (
+    <div className="min-h-screen bg-[#111111] text-white selection:bg-yellow-300 selection:text-black">
+      <HeaderNavbar />
+
+      <main>
+        {/* 2. Hero Section */}
+        <section className="border-b border-zinc-800 px-6 py-20 md:py-28">
+          <div className="mx-auto max-w-4xl text-center">
+            <div className="mb-6 inline-flex items-center gap-2 rounded  bg-yellow-300/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-yellow-300">
+              <span className="h-2.5 w-2.5   bg-yellow-300" />
+              Global Citizen Action Network
+            </div>
+
+            <h1 className="flex flex-col gap-2 items-center justify-center text-4xl font-black tracking-tight text-white sm:text-6xl md:leading-[1.1]">
+              A community to prevent <br></br>
+              <span className="bg-yellow-300 px-2 text-black ">
+                AI catastrophe
+              </span>
+            </h1>
+
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+              Document real-world AI harms, sign binding public pacts, and unite
+              with citizens worldwide to demand human-first accountability
+              before it is too late.
+            </p>
+
+            {/* Primary Call-To-Action Buttons */}
+            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <Link
+                href="/pacts"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-yellow-300 px-7 py-4 text-base font-extrabold text-black transition hover:bg-yellow-400 sm:w-auto"
+              >
+                Sign the Active Pact
+                <svg
+                  className="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                  />
+                </svg>
+              </Link>
+
+              <Link
+                href="/incidents/new"
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950 px-7 py-4 text-base font-bold text-white transition hover:border-yellow-300 hover:text-yellow-300 sm:w-auto"
+              >
+                Report an AI Incident
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Featured Pact Banner (서명 유도 핵심 섹션) */}
+        <section className="border-b border-zinc-800 bg-zinc-950 px-6 py-16">
+          <div className="mx-auto max-w-5xl rounded-2xl border border-yellow-300/40 bg-black p-8 md:p-10">
+            <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+              <div className="max-w-2xl">
+                <span className="inline-block rounded bg-yellow-300 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-black">
+                  Featured Pact
+                </span>
+                <h2 className="mt-4 text-2xl font-extrabold text-white sm:text-3xl">
+                  {featuredPact.title}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
+                  {featuredPact.description}
+                </p>
+
+                {/* Signature Progress Bar */}
+                <div className="mt-6">
+                  <div className="mb-2 flex items-end justify-between text-sm">
+                    <span className="font-bold text-yellow-300">
+                      {featuredPact.signaturesCount.toLocaleString()} Citizens
+                      Signed
+                    </span>
+                    <span className="text-zinc-500">
+                      Goal: {featuredPact.targetCount.toLocaleString()} (
+                      {progressPercentage}%)
+                    </span>
+                  </div>
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-zinc-900">
+                    <div
+                      className="h-full bg-yellow-300 transition-all duration-500"
+                      style={{ width: `${progressPercentage}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="shrink-0">
+                <Link
+                  href={`/pacts/${featuredPact.id}`}
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-yellow-300 px-8 py-4 text-base font-extrabold text-black transition hover:bg-yellow-400 lg:w-auto"
+                >
+                  Add Your Signature
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Recent AI Incidents Feed (사건·사고 제보) */}
+        <section className="border-b border-zinc-800 px-6 py-20">
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-yellow-300">
+                  Public Archive
+                </p>
+                <h2 className="mt-1 text-3xl font-extrabold text-white">
+                  Recent AI Incidents
+                </h2>
+              </div>
+              <Link
+                href="/incidents"
+                className="text-sm font-bold text-yellow-300 hover:underline"
+              >
+                View all reported incidents →
+              </Link>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-3">
+              {recentIncidents.map((incident) => (
+                <article
+                  key={incident.id}
+                  className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-950 p-6 transition hover:border-yellow-300/60"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold tracking-wider text-zinc-400">
+                        {incident.category}
+                      </span>
+                      <span
+                        className={`rounded px-2 py-0.5 text-[11px] font-extrabold ${
+                          incident.status === "VERIFIED"
+                            ? "bg-yellow-300 text-black"
+                            : "border border-zinc-700 bg-zinc-900 text-zinc-400"
+                        }`}
+                      >
+                        {incident.status}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-4 text-lg font-bold leading-snug text-white">
+                      <Link
+                        href={`/incidents/${incident.id}`}
+                        className="hover:text-yellow-300"
+                      >
+                        {incident.title}
+                      </Link>
+                    </h3>
+
+                    <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                      {incident.summary}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex items-center justify-between border-t border-zinc-900 pt-4 text-xs text-zinc-500">
+                    <span>Reported {incident.reportedAt}</span>
+                    <Link
+                      href={`/incidents/${incident.id}`}
+                      className="font-semibold text-zinc-300 hover:text-yellow-300"
+                    >
+                      Read details →
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Core Pillars (커뮤니티 & 실시간 채팅 유도) */}
+        <section className="px-6 py-20">
+          <div className="mx-auto max-w-6xl">
+            <div className="grid gap-8 md:grid-cols-2">
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
+                <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-yellow-300 font-black text-black">
+                  01
+                </div>
+                <h3 className="text-2xl font-extrabold text-white">
+                  Open Citizen Forum
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
+                  Discuss policy proposals, share local organizing strategies,
+                  and analyze emerging AI risks with members across the globe.
+                </p>
+                <Link
+                  href="/forum"
+                  className="mt-6 inline-block text-sm font-bold text-yellow-300 hover:underline"
+                >
+                  Enter Community Forum →
+                </Link>
+              </div>
+
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
+                <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-yellow-300 font-black text-black">
+                  02
+                </div>
+                <h3 className="text-2xl font-extrabold text-white">
+                  Real-Time Action Rooms
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
+                  Join live topic chat rooms to coordinate rapid responses,
+                  verify breaking incidents, and connect directly with fellow
+                  advocates.
+                </p>
+                <Link
+                  href="/chats"
+                  className="mt-6 inline-block text-sm font-bold text-yellow-300 hover:underline"
+                >
+                  Join Live Chat Rooms →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <FooterNavbar />
+    </div>
+  );
+}

@@ -21,7 +21,6 @@ export class UsersService {
         avatarUrl: true,
         bio: true,
         country: true,
-        language: true,
         role: true,
         createdAt: true,
       },
@@ -55,7 +54,6 @@ export class UsersService {
         avatarUrl: dto.avatarUrl,
         bio: dto.bio,
         country: dto.country,
-        language: dto.language,
       },
       select: {
         id: true,
@@ -64,7 +62,6 @@ export class UsersService {
         avatarUrl: true,
         bio: true,
         country: true,
-        language: true,
         role: true,
       },
     });

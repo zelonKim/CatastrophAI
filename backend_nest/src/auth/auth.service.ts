@@ -2,9 +2,6 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
-  InternalServerErrorException,
-  UnauthorizedException,
-  HttpException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -25,20 +22,14 @@ export class AuthService {
   ////////////////////////////////////////////////////////////////////
 
   async signup(dto: SignupDto) {
-    if (!dto.isTermsAgreed) {
-      throw new BadRequestException(
-        'You must agree to the Terms of Service to sign up.',
-      );
-    }
-
-    if (!dto.isPrivacyAgreed) {
-      throw new BadRequestException(
-        'You must agree to the Privacy Policy to sign up.',
-      );
-    }
-
     if (dto.password !== dto.passwordConfirm) {
       throw new BadRequestException('Passwords do not match.');
+    }
+
+    if (!dto.isTermsAgreed || !dto.isPrivacyAgreed) {
+      throw new BadRequestException(
+        'You must agree to both the Terms of Service and Privacy Policy. ',
+      );
     }
 
     // 이메일 및 닉네임 중복 검사
@@ -92,47 +83,37 @@ export class AuthService {
   ////////////////////////////////////////////////////////////////////////////////
 
   async login(dto: LoginDto) {
-    try {
-      const user = await this.prisma.user.findUnique({
-        where: { email: dto.email },
-      });
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
 
-      if (!user) {
-        throw new UnauthorizedException('Invalid email or password.');
-      }
-
-      if (!user.password) {
-        throw new UnauthorizedException('This is a social login account.');
-      }
-
-      const isPasswordValid = await bcrypt.compare(dto.password, user.password);
-
-      if (!isPasswordValid) {
-        throw new UnauthorizedException('Invalid email or password.');
-      }
-
-      const payload = { sub: user.id, email: user.email, role: user.role };
-
-      const accessToken = this.jwtService.sign(payload);
-
-      return {
-        message: 'Login is successful.',
-        accessToken,
-        user: {
-          id: user.id,
-          email: user.email,
-          nickname: user.nickname,
-        },
-      };
-    } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
-      console.log('Login Unexpected Error:', error);
-      throw new InternalServerErrorException(
-        'An unexpected error occurred during login. Please try again later.',
-      );
+    if (!user) {
+      throw new BadRequestException('Invalid email or password.');
     }
+
+    if (!user.password) {
+      throw new BadRequestException('This is a social login account.');
+    }
+
+    const isPasswordValid = await bcrypt.compare(dto.password, user.password);
+
+    if (!isPasswordValid) {
+      throw new BadRequestException('Invalid email or password.');
+    }
+
+    const payload = { sub: user.id, email: user.email, role: user.role };
+
+    const accessToken = this.jwtService.sign(payload);
+
+    return {
+      message: 'Login is successful.',
+      accessToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        nickname: user.nickname,
+      },
+    };
   }
 
   ////////////////////////////////////////////////////////////////////////////////

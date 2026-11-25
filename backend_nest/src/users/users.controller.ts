@@ -19,11 +19,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   @Get('me')
   async getMyProfile(@GetUser('id') userId: string) {
-    const user = await this.usersService.getMyProfile(userId);
-    return {
-      message: 'User profile retrieved successfully.',
-      user,
-    };
+    return await this.usersService.getMyProfile(userId);
   }
 
   // 내 프로필 수정

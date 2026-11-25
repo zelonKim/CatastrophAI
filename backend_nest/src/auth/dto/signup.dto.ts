@@ -6,10 +6,11 @@ import {
   IsBoolean,
   IsOptional,
   MaxLength,
+  IsEmail,
 } from 'class-validator';
 
 export class SignupDto {
-  @IsString()
+  @IsEmail({}, { message: 'Enter a valid email address.' })
   @IsNotEmpty()
   email!: string;
 
