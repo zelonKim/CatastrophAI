@@ -107,7 +107,10 @@ export default function HeaderNavbar() {
                     Log out
                   </button>
                   <div className="h-0.5 bg-zinc-900 mx-2 my-1"></div>
-                  <button className="cursor-pointer  w-full rounded-lg px-3 py-2 text-center text-sm font-bold text-white transition hover:bg-zinc-900">
+                  <button
+                    onClick={() => router.push("myprofile")}
+                    className="cursor-pointer  w-full rounded-lg px-3 py-2 text-center text-sm font-bold text-white transition hover:bg-zinc-900"
+                  >
                     My profile
                   </button>
                 </div>

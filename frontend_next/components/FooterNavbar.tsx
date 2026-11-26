@@ -4,7 +4,7 @@ export default function FooterNavbar() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-zinc-800 bg-black px-6 py-12 text-sm text-zinc-500">
+    <footer className="border-t border-zinc-800 bg-black px-6 py-12  text-sm text-zinc-500">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
         {/* Brand & Slogan */}
         <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-3">

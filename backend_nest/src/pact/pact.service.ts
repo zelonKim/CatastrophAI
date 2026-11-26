@@ -13,7 +13,7 @@ export class PactService {
   // 모든 협정 조회하기
   async getAllPacts() {
     const pacts = await this.prisma.pact.findMany({
-      orderBy: { serialNumber: 'asc' },
+      orderBy: { createdAt: 'asc' },
       include: {
         _count: {
           select: { signs: true }, // 각 Pact에 몇 명이 서명했는지 카운트
@@ -23,12 +23,66 @@ export class PactService {
 
     return pacts.map((pact) => ({
       id: pact.id,
-      serialNumber: pact.serialNumber,
       title: pact.title,
+      category: pact.category,
       statement: pact.statement,
+      goal: pact.goal,
       createdAt: pact.createdAt,
       signCount: pact._count.signs,
     }));
+  }
+
+  //////////////////////////////////////////////////////////////////////////
+
+  async getPactDetail(pactId: string) {
+    const pact = await this.prisma.pact.findUnique({
+      where: { id: pactId },
+      include: {
+        _count: {
+          select: { signs: true },
+        },
+        signs: {
+          take: 20,
+          orderBy: {
+            createdAt: 'desc',
+          },
+          select: {
+            id: true,
+            createdAt: true,
+            user: {
+              select: {
+                id: true,
+                nickname: true,
+                avatarUrl: true,
+                country: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!pact) {
+      throw new NotFoundException('Pact not found.');
+    }
+
+    return {
+      id: pact.id,
+      title: pact.title,
+      statement: pact.statement,
+      category: pact.category,
+      goal: pact.goal,
+      createdAt: pact.createdAt,
+      signCount: pact._count.signs,
+      recentSigners: pact.signs.map((sign) => ({
+        signId: sign.id,
+        signedAt: sign.createdAt,
+        userId: sign.user.id,
+        nickname: sign.user.nickname,
+        avatarUrl: sign.user.avatarUrl,
+        country: sign.user.country,
+      })),
+    };
   }
 
   //////////////////////////////////////////////////////////////////////////
@@ -38,7 +92,9 @@ export class PactService {
     return await this.prisma.pact.create({
       data: {
         title: dto.title,
+        category: dto.category,
         statement: dto.statement,
+        goal: dto.goal,
       },
     });
   }
@@ -78,7 +134,19 @@ export class PactService {
 
   //////////////////////////////////////////////////////////////////////////
 
+  // 협정 삭제하기
 
+  async deletePact(pactId: string) {
+    const existPact = await this.prisma.pact.findUnique({
+      where: { id: pactId },
+    });
 
-  
+    if (!existPact) {
+      throw new NotFoundException('Pact not found.');
+    }
+
+    return await this.prisma.pact.delete({
+      where: { id: pactId },
+    });
+  }
 }

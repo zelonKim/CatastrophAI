@@ -1,19 +1,20 @@
-// app/page.tsx
+"use client";
+
+import { getPacts } from "@/api/pact/getPacts";
 import FooterNavbar from "@/components/FooterNavbar";
 import HeaderNavbar from "@/components/HeaderNavbar";
-
+import { calculatePercent } from "@/utils/calculatePercent";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 export default function HomePage() {
-  // 추후 백엔드 API(/pacts, /incidents 등)와 연동할 예시 데이터
-  const featuredPact = {
-    id: "pact-001",
-    title: "Global Moratorium on Unregulated Frontier AI Deployment",
-    description:
-      "We demand immediate transparency, mandatory third-party safety audits, and legal accountability before deploying autonomous AI systems into critical infrastructure.",
-    signaturesCount: 14820,
-    targetCount: 50000,
-  };
+  const { data: latestPact, isPending: pactPending } = useQuery({
+    queryKey: ["pacts"],
+    queryFn: getPacts,
+    select: (data) => data?.[0],
+  });
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   const recentIncidents = [
     {
@@ -45,10 +46,7 @@ export default function HomePage() {
     },
   ];
 
-  const progressPercentage = Math.min(
-    Math.round((featuredPact.signaturesCount / featuredPact.targetCount) * 100),
-    100,
-  );
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   return (
     <div className="min-h-screen bg-[#111111] text-white selection:bg-yellow-300 selection:text-black">
@@ -112,45 +110,81 @@ export default function HomePage() {
         <section className="border-b border-zinc-800 bg-zinc-950 px-6 py-16">
           <div className="mx-auto max-w-5xl rounded-2xl border border-yellow-300/40 bg-black p-8 md:p-10">
             <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
-              <div className="max-w-2xl">
-                <span className="inline-block rounded bg-yellow-300 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-black">
-                  Featured Pact
-                </span>
-                <h2 className="mt-4 text-2xl font-extrabold text-white sm:text-3xl">
-                  {featuredPact.title}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
-                  {featuredPact.description}
-                </p>
-
-                {/* Signature Progress Bar */}
-                <div className="mt-6">
-                  <div className="mb-2 flex items-end justify-between text-sm">
-                    <span className="font-bold text-yellow-300">
-                      {featuredPact.signaturesCount.toLocaleString()} Citizens
-                      Signed
-                    </span>
-                    <span className="text-zinc-500">
-                      Goal: {featuredPact.targetCount.toLocaleString()} (
-                      {progressPercentage}%)
-                    </span>
+              <div className="w-full rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
+                {pactPending ? (
+                  <div className="flex flex-col items-center justify-center py-16">
+                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-800 border-t-yellow-300" />
+                    <p className="mt-4 text-xs font-semibold text-zinc-500">
+                      Loading latest pact...
+                    </p>
                   </div>
-                  <div className="h-3 w-full overflow-hidden rounded-full bg-zinc-900">
-                    <div
-                      className="h-full bg-yellow-300 transition-all duration-500"
-                      style={{ width: `${progressPercentage}%` }}
-                    />
+                ) : !latestPact ? (
+                  /* 💡 팩트 데이터가 없을 때 (Empty State) */
+                  <div className="flex flex-col items-center justify-center py-10 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900 text-yellow-300">
+                      ⚖️
+                    </div>
+                    <h3 className="mt-4 text-lg font-extrabold text-white">
+                      No Active Pacts Found
+                    </h3>
+                    <p className="mt-2 max-w-sm text-xs leading-relaxed text-zinc-400">
+                      There are currently no active AI safety agreements
+                      registered. Be the first to initiate a new global pact.
+                    </p>
                   </div>
-                </div>
-              </div>
+                ) : (
+                  /* 데이터 로딩 완료 후 기존 팩트 컨텐츠 영역 */
+                  <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+                    <div className="max-w-2xl">
+                      <span className="inline-block rounded bg-yellow-300 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-black">
+                        Latest Pact
+                      </span>
 
-              <div className="shrink-0">
-                <Link
-                  href={`/pacts/${featuredPact.id}`}
-                  className="inline-flex w-full items-center justify-center rounded-xl bg-yellow-300 px-8 py-4 text-base font-extrabold text-black transition hover:bg-yellow-400 lg:w-auto"
-                >
-                  Add Your Signature
-                </Link>
+                      <h2 className="mt-4 text-2xl font-extrabold text-white sm:text-3xl line-clamp-2">
+                        {latestPact.title}
+                      </h2>
+                      <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base line-clamp-5 lg:line-clamp-3">
+                        {latestPact.statement}
+                      </p>
+
+                      {/* Signature Progress Bar */}
+                      <div className="mt-6">
+                        <div className="mb-2 flex items-end justify-between text-sm">
+                          <span className="font-bold text-yellow-300">
+                            {latestPact.signCount.toLocaleString()} Citizens
+                            Signed
+                          </span>
+                          <span className="text-zinc-500">
+                            Goal: {latestPact.goal.toLocaleString()} (
+                            {calculatePercent(
+                              latestPact.signCount,
+                              latestPact.goal,
+                            )}
+                            %)
+                          </span>
+                        </div>
+                        <div className="h-3 w-full overflow-hidden rounded-full bg-zinc-900">
+                          <div
+                            className="h-full bg-yellow-300 transition-all duration-500"
+                            style={{
+                              width: `${calculatePercent(latestPact.signCount, latestPact.goal)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* View details 버튼을 데이터가 존재할 때만 내부로 이동하여 노출 */}
+                    <div className="shrink-0">
+                      <Link
+                        href={`/pacts/${latestPact.id}`}
+                        className="inline-flex w-full items-center justify-center rounded-xl bg-yellow-300 px-8 py-4 text-base font-extrabold text-black transition hover:bg-yellow-400 lg:w-auto"
+                      >
+                        View details
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

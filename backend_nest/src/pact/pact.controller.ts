@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, UseGuards, Delete } from '@nestjs/common';
 import { PactService } from './pact.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { GetUser } from 'src/auth/decorators/get-user.decorator';
@@ -17,9 +17,15 @@ export class PactController {
     return await this.pactService.getAllPacts();
   }
 
+  // 특정 협정 상세 조회하기
+  @Get(':id')
+  async getPactDetail(@Param('id') pactId: string) {
+    return await this.pactService.getPactDetail(pactId);
+  }
+
   // 협정 생성하기
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN) 
+  @Roles(UserRole.ADMIN)
   @Post()
   async createPact(@Body() dto: CreatePactDto) {
     const pact = await this.pactService.createPact(dto);
@@ -38,5 +44,13 @@ export class PactController {
     return {
       message: 'Successfully signed the Pact.',
     };
+  }
+
+  // 협정 삭제하기
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @Delete(':id') 
+  async deletePact(@Param('id') pactId: string) {
+    return await this.pactService.deletePact(pactId);
   }
 }

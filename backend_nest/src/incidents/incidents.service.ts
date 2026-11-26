@@ -18,6 +18,7 @@ export class IncidentService {
       data: {
         title: dto.title,
         summary: dto.summary,
+        detail: dto.detail,
         category: dto.category,
         occurredAt: new Date(dto.occurredAt),
         country: dto.country,
@@ -70,6 +71,8 @@ export class IncidentService {
             id: true,
             nickname: true,
             avatarUrl: true,
+            country: true,
+            email: true,
           },
         },
         comments: {
@@ -80,6 +83,8 @@ export class IncidentService {
                 id: true,
                 nickname: true,
                 avatarUrl: true,
+                country: true,
+                email: true,
               },
             },
           },
@@ -165,14 +170,12 @@ export class IncidentService {
 
   ////////////////////////////////////////////////////////////////////////////////////////////
 
-
   // 댓글 작성
   async createComment(
     userId: string,
     incidentId: string,
     dto: CreateCommentDto,
   ) {
-
     const incident = await this.prisma.incident.findUnique({
       where: { id: incidentId },
     });
@@ -199,8 +202,7 @@ export class IncidentService {
     });
   }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////
-
+  ////////////////////////////////////////////////////////////////////////////////////////////
 
   // 댓글 목록 조회
   async getCommentsById(incidentId: string) {
@@ -214,28 +216,25 @@ export class IncidentService {
 
     return await this.prisma.incidentComment.findMany({
       where: { incidentId },
-      orderBy: { createdAt: 'desc' }, 
+      orderBy: { createdAt: 'desc' },
+      take: 20,
       include: {
         author: {
           select: {
             id: true,
             nickname: true,
             avatarUrl: true,
+            country: true,
           },
         },
       },
     });
   }
 
-
   ////////////////////////////////////////////////////////////////////////////////////////////
 
-  // 댓글 삭제 
-  async deleteComment(
-    userId: string,
-    userRole: string,
-    commentId: string,
-  ) {
+  // 댓글 삭제
+  async deleteComment(userId: string, userRole: string, commentId: string) {
     const comment = await this.prisma.incidentComment.findUnique({
       where: { id: commentId },
     });
@@ -255,5 +254,4 @@ export class IncidentService {
       where: { id: commentId },
     });
   }
-
 }

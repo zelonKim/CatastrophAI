@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { COUNTRIES } from "@/constants/COUNTRIES";
 import HeaderNavbar from "@/components/HeaderNavbar";
-import { useSignupMutation } from "@/hooks/useSignupMutation";
+import { useSignupMutation } from "@/hooks/auth/useSignupMutation";
 import { SignupDto } from "@/types/auth/SignupDto";
 
 export default function SignUpPage() {
@@ -323,7 +323,6 @@ export default function SignUpPage() {
                 </span>
               </label>
             </div>
-
 
             {error && (
               <div className="-mb-4 text-center rounded-lg   px-4 py-3 text-sm font-medium text-red-500">

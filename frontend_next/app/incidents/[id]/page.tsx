@@ -1,184 +1,105 @@
-// app/incidents/[id]/page.tsx
 "use client";
 
-import { useState, use } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
+import { client } from "@/api/client";
+import { formatDateTime } from "@/utils/formatDateTime";
+import { useParams } from "next/navigation";
+import { IncidentDetailResponse } from "@/types/incident/IncidentDetailResponse";
 
-type IncidentStatus = "VERIFIED" | "PENDING";
+export default function IncidentDetailPage() {
+  const { id: incidentId } = useParams<{ id: string }>();
+  const queryClient = useQueryClient();
 
-interface EvidenceItem {
-  id: string;
-  type: "NEWS ARTICLE" | "SYSTEM LOG" | "LEGAL FILING" | "VIDEO / AUDIO";
-  title: string;
-  url: string;
-  addedBy: string;
-}
-
-interface IncidentComment {
-  id: string;
-  author: string;
-  country: string;
-  content: string;
-  createdAt: string;
-}
-
-interface IncidentDetail {
-  id: string;
-  caseCode: string;
-  category: string;
-  status: IncidentStatus;
-  title: string;
-  summary: string;
-  fullReport: string;
-  country: string;
-  occurredDate: string;
-  affectedSystem: string;
-  estimatedImpact: string;
-  reportedBy: string;
-  reportedAt: string;
-  upvotesCount: number;
-  isUpvotedByMe: boolean;
-  evidences: EvidenceItem[];
-  comments: IncidentComment[];
-}
-
-const MOCK_INCIDENT_DETAIL: IncidentDetail = {
-  id: "inc-101",
-  caseCode: "CASE-2026-0101",
-  category: "MISINFORMATION",
-  status: "VERIFIED",
-  title: "Deepfake Voice Scam Impersonating Emergency Services",
-  summary:
-    "Automated voice cloning model used at scale to intercept emergency dispatch lines and redirect first responders across multiple municipalities.",
-  fullReport: `On November 12, 2026, coordinated automated voice synthesis agents targeted regional emergency dispatch routing centers across three metropolitan jurisdictions. By cloning the vocal timbre and call-sign protocols of senior dispatch supervisors, the automated system injected false stand-down orders and redirected active ambulance and fire response units away from genuine emergencies.
-
-Forensic audio analysis confirmed that the synthetic audio streams exhibited sub-40ms real-time conversational latency, indicating the deployment of an unwatermarked, commercially fine-tuned frontier speech-to-speech model.
-
-Impact & System Failure:
-• 17 emergency response units were misrouted over a 4-hour window before manual radio verification protocols were enforced.
-• Traditional caller-ID authentication failed because the attack utilized compromised VoIP SIP trunking combined with real-time voice cloning.
-• Municipal emergency boards have temporarily suspended automated call-triage routing pending federal telecommunications security audits.`,
-  country: "US",
-  occurredDate: "November 12, 2026",
-  affectedSystem: "Municipal VoIP Emergency Dispatch & Triage Network",
-  estimatedImpact: "17 Misrouted Units / 3 Municipalities Affected",
-  reportedBy: "CitizenWatch_NY",
-  reportedAt: "2 hours ago",
-  upvotesCount: 318,
-  isUpvotedByMe: false,
-  evidences: [
-    {
-      id: "ev-1",
-      type: "NEWS ARTICLE",
-      title:
-        "Metropolitan Dispatch Audit Confirms Synthetic Voice Spoofing Attack",
-      url: "https://example.com/dispatch-audit-report",
-      addedBy: "CitizenWatch_NY",
-    },
-    {
-      id: "ev-2",
-      type: "SYSTEM LOG",
-      title:
-        "SIP Trunking Anomaly & Spectral Watermark Absence Dump (SHA-256 Verified)",
-      url: "https://example.com/forensic-audio-hash",
-      addedBy: "AudioForensicsLab",
-    },
-    {
-      id: "ev-3",
-      type: "LEGAL FILING",
-      title: "Emergency Telecommunications Emergency Directive #2026-88",
-      url: "https://example.com/fcc-emergency-directive",
-      addedBy: "LexHumanis",
-    },
-  ],
-  comments: [
-    {
-      id: "cmt-1",
-      author: "AudioForensicsLab",
-      country: "DE",
-      content:
-        "We cross-checked the spectral artifacts from the uploaded sample. Zero cryptographic provenance metadata was present, violating basic model safety standards.",
-      createdAt: "1 hour ago",
-    },
-    {
-      id: "cmt-2",
-      author: "SeoulCitizen",
-      country: "KR",
-      content:
-        "Similar voice phishing attacks targeting public institutions have been surging in East Asia as well. We need mandatory carrier-level deepfake detection.",
-      createdAt: "35 minutes ago",
-    },
-  ],
-};
-
-interface PageProps {
-  params: Promise<{ id: string }>;
-}
-
-export default function IncidentDetailPage({ params }: PageProps) {
-  const { id } = use(params);
-
-  const [incident, setIncident] =
-    useState<IncidentDetail>(MOCK_INCIDENT_DETAIL);
   const [commentInput, setCommentInput] = useState<string>("");
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const handleUpvoteToggle = () => {
-    setIncident((prev) => ({
-      ...prev,
-      isUpvotedByMe: !prev.isUpvotedByMe,
-      upvotesCount: prev.isUpvotedByMe
-        ? prev.upvotesCount - 1
-        : prev.upvotesCount + 1,
-    }));
-  };
+  const {
+    data: incident,
+    isPending,
+    isError,
+  } = useQuery<IncidentDetailResponse>({
+    queryKey: ["incident", incidentId],
+    queryFn: async () => {
+      const response = await client.get(`/incidents/${incidentId}`);
+      return response.data;
+    },
+  });
 
-  const handleCommentSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!commentInput.trim()) return;
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    setIsSubmitting(true);
-    try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-      const token = localStorage.getItem("accessToken");
-
-      // 백엔드 연동 엔드포인트 예시
-      await fetch(`${apiUrl}/incidents/${id}/comments`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ content: commentInput }),
-      }).catch(() => null);
-
-      const newComment: IncidentComment = {
-        id: `cmt-${Date.now()}`,
-        author: "You",
-        country: "KR",
-        content: commentInput.trim(),
-        createdAt: "Just now",
-      };
-
-      setIncident((prev) => ({
-        ...prev,
-        comments: [newComment, ...prev.comments],
-      }));
+  const { mutate: createComment, isPending: isSubmitting } = useMutation({
+    mutationFn: async (content: string) => {
+      const response = await client.post(`/incidents/${incidentId}/comment`, {
+        content,
+      });
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["incident", incidentId] });
       setCommentInput("");
-    } finally {
-      setIsSubmitting(false);
+    },
+    onError: (error: any) => {
+      alert(error?.response?.data?.message || "Failed to post comment.");
+    },
+  });
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const handleCommentSubmit = (e: React.SubmitEvent) => {
+    e.preventDefault();
+    if (!commentInput.trim()) {
+      alert("Please enter the comment");
+      return;
     }
+    createComment(commentInput.trim());
   };
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  if (isPending) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#111111] text-white">
+        <HeaderNavbar />
+        <main className="flex flex-1 items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-800 border-t-yellow-300" />
+        </main>
+        <FooterNavbar />
+      </div>
+    );
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  if (isError || !incident) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#111111] text-white">
+        <HeaderNavbar />
+        <main className="mx-auto flex flex-1 flex-col items-center justify-center px-6 text-center">
+          <h1 className="text-xl font-bold text-zinc-300">
+            Incident not found.
+          </h1>
+          <Link
+            href="/incidents"
+            className="mt-4 rounded-xl bg-yellow-300 px-5 py-2.5 text-xs font-extrabold text-black transition hover:bg-yellow-400"
+          >
+            Back to Incident Archive
+          </Link>
+        </main>
+        <FooterNavbar />
+      </div>
+    );
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-white selection:bg-yellow-300 selection:text-black">
+    <div className="flex min-h-screen flex-col bg-[#111111] text-white selection:bg-yellow-300 selection:text-black">
       <HeaderNavbar />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-16">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-12">
         {/* Back Link */}
         <div className="mb-8">
           <Link
@@ -189,13 +110,10 @@ export default function IncidentDetailPage({ params }: PageProps) {
           </Link>
         </div>
 
-        {/* Top Badges & Case Code */}
+        {/* Top Badges & Status */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded bg-yellow-300/10 px-2.5 py-1 font-mono text-xs font-bold text-yellow-300">
-              {incident.caseCode}
-            </span>
-            <span className="rounded border border-zinc-800 bg-zinc-950 px-3 py-1 text-xs font-bold uppercase tracking-wider text-zinc-300">
+            <span className="rounded border border-zinc-800 bg-zinc-950 px-3 py-1 text-xs font-bold uppercase tracking-wider text-yellow-300">
               {incident.category}
             </span>
             <span className="rounded bg-zinc-900 px-2.5 py-1 text-xs font-bold text-zinc-400">
@@ -207,7 +125,9 @@ export default function IncidentDetailPage({ params }: PageProps) {
             className={`rounded px-3 py-1 text-xs font-black tracking-wider ${
               incident.status === "VERIFIED"
                 ? "bg-yellow-300 text-black"
-                : "border border-zinc-700 bg-zinc-900 text-zinc-400"
+                : incident.status === "REJECTED"
+                  ? "bg-red-950 text-red-400 border border-red-900"
+                  : "border border-zinc-700 bg-zinc-900 text-zinc-400"
             }`}
           >
             {incident.status}
@@ -222,29 +142,18 @@ export default function IncidentDetailPage({ params }: PageProps) {
           {incident.summary}
         </p>
 
-        {/* Reporter & Upvote Bar */}
+        {/* Reporter & Date Bar */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-zinc-800 py-4 text-xs text-zinc-400">
           <div className="flex items-center gap-3">
             <span>
               Reported by{" "}
-              <strong className="text-white">{incident.reportedBy}</strong>
+              <strong className="text-white">
+                {incident.author?.nickname || "Anonymous"}
+              </strong>
             </span>
             <span>•</span>
-            <span>{incident.reportedAt}</span>
+            <span>{formatDateTime(incident.createdAt)}</span>
           </div>
-
-          <button
-            type="button"
-            onClick={handleUpvoteToggle}
-            className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-extrabold transition ${
-              incident.isUpvotedByMe
-                ? "border-yellow-300 bg-yellow-300 text-black hover:bg-yellow-400"
-                : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-yellow-300/60 hover:text-yellow-300"
-            }`}
-          >
-            <span>▲</span>
-            <span>Corroborate / Upvote ({incident.upvotesCount})</span>
-          </button>
         </div>
 
         {/* Key Incident Metadata Grid */}
@@ -254,91 +163,117 @@ export default function IncidentDetailPage({ params }: PageProps) {
               Date of Occurrence
             </span>
             <p className="mt-1.5 text-sm font-bold text-white">
-              {incident.occurredDate}
+              {formatDateTime(incident.occurredAt).split(" / ")[0]}
             </p>
           </div>
           <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-5">
             <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
-              Affected System
+              Incident Country
             </span>
             <p className="mt-1.5 text-sm font-bold text-white">
-              {incident.affectedSystem}
+              {incident.country}
             </p>
           </div>
           <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-5">
             <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
-              Documented Impact
+              Estimated Impact
             </span>
             <p className="mt-1.5 text-sm font-bold text-yellow-300">
-              {incident.estimatedImpact}
+              {incident.impactScale || "N/A"}
             </p>
           </div>
         </div>
 
-        {/* Full Incident Report */}
+        {/* Full Incident Report (detail 필드) */}
         <section className="mb-12 rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
           <h2 className="mb-5 text-lg font-extrabold text-white">
             Detailed Incident Analysis
           </h2>
           <div className="whitespace-pre-line text-sm leading-relaxed text-zinc-300">
-            {incident.fullReport}
+            {incident.detail}
           </div>
         </section>
 
-        {/* Verified Evidence & Source Archive */}
-        <section className="mb-14">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-white">
-              Archived Evidence & Sources ({incident.evidences.length})
+        {/* Source URL Archive (존재하는 경우만 표시) */}
+        {incident.sourceUrl && (
+          <section className="mb-14">
+            <h2 className="mb-4 text-lg font-extrabold text-white">
+              Verified Source Archive
             </h2>
-            <span className="text-xs text-zinc-500">
-              External links open in a new tab
-            </span>
-          </div>
-
-          <div className="divide-y divide-zinc-900 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
-            {incident.evidences.map((ev) => (
-              <div
-                key={ev.id}
-                className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center"
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 flex items-center justify-between">
+              <span className="text-sm font-bold text-zinc-300 truncate max-w-lg">
+                {incident.sourceUrl}
+              </span>
+              <a
+                href={incident.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-800 bg-black px-3.5 py-2 text-xs font-bold text-zinc-300 transition hover:border-yellow-300 hover:text-yellow-300"
               >
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    <span className="rounded border border-zinc-800 bg-black px-2 py-0.5 text-[10px] font-bold tracking-wider text-yellow-300">
-                      {ev.type}
-                    </span>
-                    <span className="text-xs text-zinc-500">
-                      Added by {ev.addedBy}
-                    </span>
+                Inspect Source ↗
+              </a>
+            </div>
+          </section>
+        )}
+
+        {/* Citizen Verification & Notes (Comments) */}
+        <section>
+          <h2 className="mb-6 text-lg font-extrabold text-white">
+            Recent Comment ({incident.comments.length})
+          </h2>
+
+          <div className="space-y-3">
+            {incident.comments?.map((cmt) => (
+              <div
+                key={cmt.id}
+                className="group relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950/60 px-6 py-4 backdrop-blur-sm transition-all duration-300 hover:border-yellow-300/40 hover:bg-zinc-950"
+              >
+                {/* 상단 프로필 및 작성일 영역 */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {/* 아바타 이미지 또는 이니셜 뱃지 */}
+                    {cmt.author?.avatarUrl ? (
+                      <img
+                        src={cmt.author.avatarUrl}
+                        alt={cmt.author.nickname}
+                        className="h-8 w-8 rounded-full object-cover border border-zinc-800"
+                      />
+                    ) : (
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow-300/10 border border-yellow-300/30 text-xs font-black text-yellow-300">
+                        {cmt.author?.nickname?.charAt(0).toUpperCase() || "A"}
+                      </div>
+                    )}
+
+                    <div className="flex flex-col">
+                      <span className="font-bold text-white text-[15px] tracking-tight">
+                        {cmt.author?.nickname || "Anonymous"}
+                      </span>
+                      <span className="text-[12px] font-medium text-zinc-500">
+                        {cmt.author.email}
+                      </span>
+                    </div>
                   </div>
-                  <p className="mt-1.5 text-sm font-bold text-white">
-                    {ev.title}
-                  </p>
+
+                  <span className="text-[12px] text-zinc-500 ">
+                    {formatDateTime(cmt.createdAt)}
+                  </span>
                 </div>
 
-                <a
-                  href={ev.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-800 bg-black px-3.5 py-2 text-xs font-bold text-zinc-300 transition hover:border-yellow-300 hover:text-yellow-300"
-                >
-                  Inspect Source ↗
-                </a>
+                {/* 구분선 */}
+                <div className="my-3 h-[1px] w-full bg-zinc-900/80" />
+
+                {/* 댓글 본문 내용 */}
+                <p className="text-sm leading-relaxed text-zinc-300 pl-1">
+                  {cmt.content}
+                </p>
               </div>
             ))}
           </div>
-        </section>
-
-        {/* Verification & Citizen Notes (Comments) */}
-        <section>
-          <h2 className="mb-6 text-lg font-extrabold text-white">
-            Citizen Verification & Notes ({incident.comments.length})
-          </h2>
 
           {/* Add Note Form */}
-          <form onSubmit={handleCommentSubmit} className="mb-8">
+          <form onSubmit={handleCommentSubmit} className="mt-8">
             <textarea
-              rows={3}
+              rows={4}
               placeholder="Share additional context, technical verification, or regional impact notes..."
               value={commentInput}
               onChange={(e) => setCommentInput(e.target.value)}
@@ -348,35 +283,12 @@ export default function IncidentDetailPage({ params }: PageProps) {
               <button
                 type="submit"
                 disabled={isSubmitting || !commentInput.trim()}
-                className="rounded-lg bg-yellow-300 px-5 py-2.5 text-xs font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-40"
+                className="rounded-lg bg-yellow-300 px-5 py-2.5 text-xs font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-40 cursor-pointer"
               >
-                {isSubmitting ? "Posting..." : "Post Verification Note"}
+                {isSubmitting ? "Posting..." : "Comment"}
               </button>
             </div>
           </form>
-
-          {/* Comments List */}
-          <div className="space-y-4">
-            {incident.comments.map((cmt) => (
-              <div
-                key={cmt.id}
-                className="rounded-xl border border-zinc-800 bg-zinc-950 p-5"
-              >
-                <div className="mb-2 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded border border-zinc-800 bg-black px-2 py-0.5 font-bold text-zinc-300">
-                      {cmt.country}
-                    </span>
-                    <span className="font-bold text-white">{cmt.author}</span>
-                  </div>
-                  <span className="text-zinc-500">{cmt.createdAt}</span>
-                </div>
-                <p className="text-sm leading-relaxed text-zinc-300">
-                  {cmt.content}
-                </p>
-              </div>
-            ))}
-          </div>
         </section>
       </main>
 

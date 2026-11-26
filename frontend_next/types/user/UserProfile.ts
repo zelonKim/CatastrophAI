@@ -5,6 +5,6 @@ export interface UserProfile {
   avatarUrl?: string;
   bio?: string;
   country: string;
-  role: string;
+  role: "USER" | "ADMIN";
   createdAt: string;
 }

@@ -1,250 +1,244 @@
-// app/pacts/[id]/page.tsx
 "use client";
 
-import { useState, use } from "react";
-import Link from "next/link";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
+import { useParams, useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { getPactDetail } from "@/api/pact/getPactDetail";
+import { useSignPactMutation } from "@/hooks/pact/useSignPactMutation";
+import { useState } from "react";
+import { calculatePercent } from "@/utils/calculatePercent";
+import Link from "next/link";
+import { useDeletePactMutation } from "@/hooks/pact/useDeletePactMutation";
+import { UserProfile } from "@/types/user/UserProfile";
+import { getMyProfile } from "@/api/user/getMyProfile";
 
-interface Signatory {
-  id: string;
-  nickname: string;
-  country: string;
-  signedAt: string;
-}
+export default function PactDetailPage() {
+  const router = useRouter();
+  const { id: pactId } = useParams<{ id: string }>();
 
-interface PactDetail {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  fullContent: string;
-  signaturesCount: number;
-  targetCount: number;
-  isSignedByMe: boolean;
-  signatories: Signatory[];
-}
+  const [agreePact, setAgreePact] = useState<boolean>(false);
 
-// 임시 상세 데이터 (실제 연동 시 API로 대체)
-const MOCK_PACT_DETAIL: PactDetail = {
-  id: "pact-001",
-  title: "Global Moratorium on Unregulated Frontier AI Deployment",
-  category: "INFRASTRUCTURE & SAFETY",
-  description:
-    "We demand immediate transparency, mandatory third-party safety audits, and strict legal accountability before deploying autonomous frontier AI systems into critical infrastructure.",
-  fullContent: `As frontier artificial intelligence systems scale rapidly toward artificial general intelligence, the absence of enforceable international safety standards poses an existential threat to global critical infrastructure, economic stability, and public security. 
+  const { data: myProfile } = useQuery<UserProfile>({
+    queryKey: ["myProfile"],
+    queryFn: getMyProfile,
+    retry: false,
+  });
 
-We, the undersigned global citizens, researchers, and advocates, hereby demand that all relevant governing bodies and technology laboratories commit to the following binding measures:
+  const {
+    data: pact,
+    isPending,
+    error,
+  } = useQuery({
+    queryKey: ["pact", pactId],
+    queryFn: () => getPactDetail(pactId),
+    enabled: !!pactId,
+  });
 
-1. Mandatory Pre-Deployment Audits: No autonomous frontier model exceeding compute thresholds of 10^26 FLOP shall be deployed into public or critical infrastructure networks without independent third-party safety verification.
-2. Criminal and Civil Liability: Technology lab executives and board members shall be held legally accountable for catastrophic harms resulting from unverified model failures or deliberate safety protocol bypasses.
-3. Emergency Kill-Switch Mandate: All commercial-scale foundation models must incorporate verifiable, unalterable emergency shutdown protocols accessible by authorized international oversight consortia.`,
-  signaturesCount: 14820,
-  targetCount: 50000,
-  isSignedByMe: false,
-  signatories: [
-    {
-      id: "sig-1",
-      nickname: "LexHumanis",
-      country: "US",
-      signedAt: "10 minutes ago",
-    },
-    {
-      id: "sig-2",
-      nickname: "CodeGuardian",
-      country: "DE",
-      signedAt: "1 hour ago",
-    },
-    {
-      id: "sig-3",
-      nickname: "SeoulCitizen",
-      country: "KR",
-      signedAt: "3 hours ago",
-    },
-    {
-      id: "sig-4",
-      nickname: "AeroSafetyBerlin",
-      country: "DE",
-      signedAt: "5 hours ago",
-    },
-  ],
-};
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-interface PageProps {
-  params: Promise<{ id: string }>;
-}
+  const { mutate: signPactMutate, isPending: signPactPending } =
+    useSignPactMutation(pactId);
 
-export default function PactDetailPage({ params }: PageProps) {
-  // Next.js 15 컴파일 타겟 기준 params 언랩
-  const { id } = use(params);
+  const handleSignPact = () => {
+    if (!agreePact) {
+      alert("Please check the agreement box.");
+      return;
+    }
+    signPactMutate(pactId);
+  };
 
-  const [pact, setPact] = useState<PactDetail>(MOCK_PACT_DETAIL);
-  const [isSigning, setIsSigning] = useState<boolean>(false);
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  const handleSignToggle = async () => {
-    setIsSigning(true);
-    try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-      const token = localStorage.getItem("accessToken");
+  const { mutate: deletePactMutate, isPending: deletePactPending } =
+    useDeletePactMutation();
 
-      const response = await fetch(`${apiUrl}/pacts/${id}/sign`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to process signature.");
-      }
-
-      // 낙관적 업데이트 적용
-      setPact((prev) => {
-        const nextSignedState = !prev.isSignedByMe;
-        const newSignatory: Signatory = {
-          id: `sig-${Date.now()}`,
-          nickname: "You",
-          country: "KR",
-          signedAt: "Just now",
-        };
-
-        return {
-          ...prev,
-          isSignedByMe: nextSignedState,
-          signaturesCount: nextSignedState
-            ? prev.signaturesCount + 1
-            : prev.signaturesCount - 1,
-          signatories: nextSignedState
-            ? [newSignatory, ...prev.signatories]
-            : prev.signatories.filter((s) => s.nickname !== "You"),
-        };
-      });
-    } catch (err) {
-      alert("Please log in to sign this pact.");
-    } finally {
-      setIsSigning(false);
+  const handleDeletePact = () => {
+    if (window.confirm("Are you sure you want to delete this pact?")) {
+      deletePactMutate(pactId);
     }
   };
 
-  const progress = Math.min(
-    Math.round((pact.signaturesCount / pact.targetCount) * 100),
-    100,
-  );
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  if (isPending) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#111111] text-white">
+        <HeaderNavbar />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-800 border-t-yellow-300" />
+        </main>
+        <FooterNavbar />
+      </div>
+    );
+  }
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  if (error || !pact) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#111111] text-white">
+        <HeaderNavbar />
+        <main className="flex-1 flex flex-col items-center justify-center px-6">
+          <h2 className="text-lg font-bold text-white">Failed to load pact</h2>
+          <p className="mt-1 text-xs text-zinc-400">
+            The pact may not exist or an error occurred.
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push("/pacts")}
+            className="mt-6 rounded-xl bg-yellow-300 px-6 py-3 text-xs font-extrabold text-black"
+          >
+            Back to Pacts
+          </button>
+        </main>
+        <FooterNavbar />
+      </div>
+    );
+  }
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-white selection:bg-yellow-300 selection:text-black">
+    <div className="min-h-screen flex flex-col bg-[#111111] text-white">
       <HeaderNavbar />
 
-      <main className="mx-auto max-w-4xl flex-1 px-6 py-16 w-full">
-        {/* Back Link */}
-        <div className="mb-8">
+      <main className="flex-1 mx-auto w-full max-w-4xl px-6 py-12">
+        <div className="flex justify-end">
           <Link
             href="/pacts"
-            className="inline-flex items-center gap-2 text-xs font-bold text-zinc-400 transition hover:text-yellow-300"
+            className=" inline-flex items-center  gap-2 text-xs font-bold text-zinc-400 transition hover:text-yellow-300"
           >
-            ← Back to Global Pacts
+            ← Back to Pacts
           </Link>
         </div>
 
-        {/* Header Section */}
-        <div>
-          <div className="flex items-center gap-3">
-            <span className="rounded border border-zinc-800 bg-zinc-950 px-3 py-1 text-xs font-bold uppercase tracking-wider text-zinc-300">
-              {pact.category}
-            </span>
-            <span className="text-xs font-semibold text-zinc-500">
-              Goal: {pact.targetCount.toLocaleString()} signatures
-            </span>
-          </div>
-
-          <h1 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
-            {pact.title}
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-zinc-300 sm:text-lg">
-            {pact.description}
-          </p>
+        {/* 카테고리 & 목표 */}
+        <div className="flex items-center gap-3">
+          <span className="rounded bg-zinc-900 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-zinc-400 border border-zinc-800">
+            {pact.category}
+          </span>
+          <span className="text-xs font-semibold text-zinc-500">
+            Goal: {pact.goal.toLocaleString()} signatures
+          </span>
         </div>
 
-        {/* Progress & Sign Action Box */}
-        <div className="my-10 rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-          <div className="mb-4 flex items-center justify-between text-sm font-extrabold">
-            <span className="text-yellow-300">
-              {pact.signaturesCount.toLocaleString()} Citizens Signed
-            </span>
-            <span className="text-zinc-500">{progress}% of Target</span>
-          </div>
+        {/* 타이틀 */}
+        <h1 className="mt-4 text-2xl font-extrabold text-white sm:text-4xl">
+          {pact.title}
+        </h1>
 
-          <div className="h-3 w-full overflow-hidden rounded-full bg-zinc-900 mb-8">
-            <div
-              className="h-full bg-yellow-300 transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-bold text-white">
-                {pact.isSignedByMe
-                  ? "You have successfully signed this pact."
-                  : "Add your voice to hold frontier AI labs accountable."}
-              </p>
-              <p className="text-xs text-zinc-500 mt-0.5">
-                Your digital signature is permanently recorded in the global
-                archive.
-              </p>
-            </div>
-
+        {myProfile?.role === "ADMIN" && (
+          <div className="flex justify-end -mb-3 mr-1">
             <button
               type="button"
-              onClick={handleSignToggle}
-              disabled={isSigning}
-              className={`rounded-xl px-8 py-4 text-sm font-black transition ${
-                pact.isSignedByMe
-                  ? "border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-red-500 hover:text-red-400"
-                  : "bg-yellow-300 text-black hover:bg-yellow-400"
-              } disabled:opacity-50`}
+              onClick={handleDeletePact}
+              disabled={deletePactPending}
+              className=" rounded-xl border border-red-900/60 bg-red-950/30 px-4 py-2 text-xs font-bold text-red-400 transition hover:bg-red-900/40 hover:text-red-500 disabled:opacity-50 cursor-pointer"
             >
-              {isSigning
-                ? "Processing..."
-                : pact.isSignedByMe
-                  ? "Withdraw Signature ✓"
-                  : "Sign This Pact Now"}
+              {deletePactPending ? "Deleting..." : "Delete Pact"}
+            </button>
+          </div>
+        )}
+
+        {/* 스테이트먼트 본문 */}
+        <div className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-yellow-400 mb-3">
+            Statement & Terms
+          </h3>
+          <p className="text-sm leading-relaxed text-zinc-300 sm:text-base whitespace-pre-wrap">
+            {pact.statement}
+          </p>
+
+          {/* 동의 체크박스 영역 */}
+          <div className="mt-10 mb-6  flex items-center justify-center gap-3 border-t border-zinc-900 pt-6">
+            <input
+              type="checkbox"
+              id="agree-checkbox"
+              checked={agreePact}
+              onChange={(e) => setAgreePact(e.target.checked)}
+              className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-yellow-300 focus:ring-yellow-300 accent-yellow-300 cursor-pointer"
+            />
+            <label
+              htmlFor="agree-checkbox"
+              className="text-sm text-zinc-300 cursor-pointer select-none"
+            >
+              I fully understand and agree to the terms of this global pact.
+            </label>
+          </div>
+
+          {/* 서명하기 버튼 영역 */}
+          <div className="mt-4 flex items-center justify-center">
+            <button
+              type="button"
+              onClick={handleSignPact}
+              disabled={signPactPending}
+              className="rounded-xl bg-yellow-300 px-32 py-4 text-base font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-50 cursor-pointer"
+            >
+              {signPactPending ? "Signing..." : "Sign this Pact"}
             </button>
           </div>
         </div>
 
-        {/* Full Agreement Text */}
-        <div className="mb-14 rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-          <h2 className="text-lg font-extrabold text-white mb-6">
-            Agreement Terms & Manifesto
-          </h2>
-          <div className="space-y-4 text-sm leading-relaxed text-zinc-400 whitespace-pre-line">
-            {pact.fullContent}
+        {/* 최근 서명한 20명 리스트 */}
+        <div className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
+          <div className="flex items-center justify-between text-xs font-semibold mb-2">
+            <span className="text-yellow-300 font-bold text-sm">
+              {pact.signCount.toLocaleString()} Citizens Signed
+            </span>
+            <span className="text-zinc-500">
+              {calculatePercent(pact.signCount, pact.goal)}%{"  "}(
+              {pact.signCount} / {pact.goal})
+            </span>
           </div>
-        </div>
+          <div className="mb-6 h-3 w-full overflow-hidden rounded-full bg-zinc-900">
+            <div
+              className="h-full bg-yellow-300 transition-all duration-500"
+              style={{
+                width: `${calculatePercent(pact.signCount, pact.goal)}%`,
+              }}
+            />
+          </div>
+          <h3 className="text-sm font-extrabold text-white mb-4">
+            Recent Signers
+          </h3>
 
-        {/* Recent Signatories Section */}
-        <div>
-          <h2 className="text-lg font-extrabold text-white mb-4">
-            Recent Global Signatories
-          </h2>
-          <div className="divide-y divide-zinc-900 rounded-2xl border border-zinc-800 bg-zinc-950 overflow-hidden">
-            {pact.signatories.map((sig) => (
-              <div
-                key={sig.id}
-                className="flex items-center justify-between px-6 py-4 text-sm"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="rounded bg-black px-2.5 py-1 text-xs font-bold text-zinc-300 border border-zinc-800">
-                    {sig.country}
-                  </span>
-                  <span className="font-bold text-white">{sig.nickname}</span>
+          {pact.recentSigners.length === 0 ? (
+            <p className="text-xs text-zinc-500">
+              No signatures yet. Be the first to sign!
+            </p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {pact.recentSigners.map((signer) => (
+                <div
+                  key={signer.signId}
+                  className="flex items-center gap-3 rounded-xl border border-zinc-900 bg-zinc-900/50 p-3"
+                >
+                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-zinc-800 border border-zinc-700">
+                    {signer.avatarUrl ? (
+                      <img
+                        src={signer.avatarUrl}
+                        alt={signer.nickname}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-xs font-bold text-yellow-300">
+                        {signer.nickname.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-white truncate">
+                      {signer.nickname}
+                    </p>
+                    <p className="text-xs text-zinc-500">
+                      {signer.country || "Global Citizen"}
+                    </p>
+                  </div>
                 </div>
-                <span className="text-xs text-zinc-500">{sig.signedAt}</span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </main>
 

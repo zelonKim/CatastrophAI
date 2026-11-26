@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import HeaderNavbar from "@/components/HeaderNavbar";
-import { useLoginMutation } from "@/hooks/useLoginMutation";
+import { useLoginMutation } from "@/hooks/auth/useLoginMutation";
 import { LoginDto } from "@/types/auth/LoginDto";
 
 export default function LoginPage() {

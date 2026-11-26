@@ -5,102 +5,28 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
-
-type IncidentStatus = "VERIFIED" | "PENDING";
-
-interface Incident {
-  id: string;
-  category: string;
-  status: IncidentStatus;
-  title: string;
-  summary: string;
-  country: string;
-  reportedBy: string;
-  reportedAt: string;
-  evidenceCount: number;
-}
-
-const CATEGORIES = [
-  "ALL",
-  "MISINFORMATION",
-  "LABOR & ECONOMY",
-  "PRIVACY BREACH",
-  "AUTONOMOUS RISK",
-  "ALGORITHM BIAS",
-];
-
-const MOCK_INCIDENTS: Incident[] = [
-  {
-    id: "inc-101",
-    category: "MISINFORMATION",
-    status: "VERIFIED",
-    title: "Deepfake Voice Scam Impersonating Emergency Services",
-    summary:
-      "Automated voice cloning model used at scale to intercept emergency dispatch lines and redirect first responders across multiple municipalities.",
-    country: "US",
-    reportedBy: "CitizenWatch_NY",
-    reportedAt: "2 hours ago",
-    evidenceCount: 4,
-  },
-  {
-    id: "inc-102",
-    category: "LABOR & ECONOMY",
-    status: "VERIFIED",
-    title: "Mass Layoffs Replaced by Unaudited Automated Triage",
-    summary:
-      "Over 3,000 customer support and insurance claims specialists terminated without human-in-the-loop oversight protocols, resulting in wrongful claim denials.",
-    country: "GB",
-    reportedBy: "LondonUnionRep",
-    reportedAt: "5 hours ago",
-    evidenceCount: 7,
-  },
-  {
-    id: "inc-103",
-    category: "PRIVACY BREACH",
-    status: "PENDING",
-    title: "Unauthorized Scraping of Private Medical Records for Training",
-    summary:
-      "Dataset leak reveals millions of unredacted patient diagnostics ingested into open-weight foundation models without patient consent.",
-    country: "KR",
-    reportedBy: "DataAuditor_KR",
-    reportedAt: "1 day ago",
-    evidenceCount: 2,
-  },
-  {
-    id: "inc-104",
-    category: "AUTONOMOUS RISK",
-    status: "VERIFIED",
-    title: "Autonomous Logistics Drone Swarm Navigation Failure",
-    summary:
-      "GPS spoofing vulnerability caused 14 commercial delivery drones to deviate into restricted urban airspace before manual override succeeded.",
-    country: "DE",
-    reportedBy: "AeroSafetyBerlin",
-    reportedAt: "2 days ago",
-    evidenceCount: 5,
-  },
-  {
-    id: "inc-105",
-    category: "ALGORITHM BIAS",
-    status: "PENDING",
-    title: "Automated Hiring Filter Rejecting Non-Native Accent Profiles",
-    summary:
-      "Video interview screening AI systematically downgraded qualified candidates based on regional speech cadence and facial micro-expression scoring.",
-    country: "CA",
-    reportedBy: "FairHireAdvocate",
-    reportedAt: "3 days ago",
-    evidenceCount: 3,
-  },
-];
+import { INCIDENT_CATEGORIES_ALL } from "@/constants/INCIDENT_CATEGORIES_ALL";
+import { getIncidents } from "@/api/incident/getIncidents";
+import { IncidentItem } from "@/types/incident/IncidentItem";
+import { useQuery } from "@tanstack/react-query";
+import { formatDateTime } from "@/utils/formatDateTime";
 
 export default function IncidentsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | IncidentStatus>(
-    "ALL",
-  );
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { data: incidents = [], isPending } = useQuery<IncidentItem[]>({
+    queryKey: ["incidents"],
+    queryFn: getIncidents,
+  });
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
+
   const filteredIncidents = useMemo(() => {
-    return MOCK_INCIDENTS.filter((incident) => {
+    return incidents.filter((incident) => {
       const matchesCategory =
         selectedCategory === "ALL" || incident.category === selectedCategory;
       const matchesStatus =
@@ -112,7 +38,9 @@ export default function IncidentsPage() {
 
       return matchesCategory && matchesStatus && matchesSearch;
     });
-  }, [selectedCategory, statusFilter, searchQuery]);
+  }, [incidents, selectedCategory, statusFilter, searchQuery]);
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   return (
     <div className="min-h-screen bg-[#111111] text-white selection:bg-yellow-300 selection:text-black">
@@ -157,7 +85,7 @@ export default function IncidentsPage() {
         </div>
 
         {/* Search & Status Filter Controls */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-row gap-4  sm:items-center sm:justify-between">
           {/* Search Input */}
           <div className="relative flex-1 max-w-md">
             <input
@@ -183,7 +111,7 @@ export default function IncidentsPage() {
           </div>
 
           {/* Status Toggle */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
             {(["ALL", "VERIFIED", "PENDING"] as const).map((status) => (
               <button
                 key={status}
@@ -192,7 +120,7 @@ export default function IncidentsPage() {
                 className={`rounded-lg px-3.5 py-2 text-xs font-extrabold tracking-wider transition ${
                   statusFilter === status
                     ? "bg-yellow-300 text-black"
-                    : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-white"
+                    : "cursor-pointer border border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-white"
                 }`}
               >
                 {status}
@@ -202,21 +130,24 @@ export default function IncidentsPage() {
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="mb-10 flex flex-wrap gap-2">
-          {CATEGORIES.map((category) => (
-            <button
-              key={category}
-              type="button"
-              onClick={() => setSelectedCategory(category)}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold tracking-wider transition ${
-                selectedCategory === category
-                  ? "border border-yellow-300 bg-yellow-300/15 text-yellow-300"
-                  : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
-              }`}
-            >
-              {category}
-            </button>
-          ))}
+        <div className="mb-6 flex flex-nowrap overflow-x-auto gap-2 pb-2 scrollbar-none">
+          {INCIDENT_CATEGORIES_ALL.map((cat) => {
+            const isSelected = selectedCategory === cat.value;
+            return (
+              <button
+                key={cat.value}
+                type="button"
+                onClick={() => setSelectedCategory(cat.value)}
+                className={`whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold tracking-wider transition  ${
+                  isSelected
+                    ? "border border-yellow-300 bg-yellow-300/15 text-yellow-300"
+                    : "cursor-pointer border border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-white"
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Incidents List */}
@@ -236,7 +167,7 @@ export default function IncidentsPage() {
                 setStatusFilter("ALL");
                 setSearchQuery("");
               }}
-              className="mt-5 rounded-lg border border-zinc-700 px-4 py-2 text-xs font-bold text-yellow-300 transition hover:border-yellow-300"
+              className="cursor-pointer mt-5 rounded-lg border border-zinc-700 px-4 py-2 text-xs font-bold text-yellow-300 transition hover:border-yellow-300"
             >
               Reset Filters
             </button>
@@ -272,7 +203,7 @@ export default function IncidentsPage() {
                   </div>
 
                   {/* Title & Summary */}
-                  <h2 className="mt-4 text-xl font-extrabold leading-snug text-white">
+                  <h2 className="mt-4 text-xl font-extrabold leading-snug text-white line-clamp-2">
                     <Link
                       href={`/incidents/${incident.id}`}
                       className="transition hover:text-yellow-300"
@@ -281,7 +212,7 @@ export default function IncidentsPage() {
                     </Link>
                   </h2>
 
-                  <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                  <p className="mt-2.5 text-sm leading-relaxed text-zinc-400 line-clamp-4">
                     {incident.summary}
                   </p>
                 </div>
@@ -290,13 +221,12 @@ export default function IncidentsPage() {
                 <div className="mt-6 flex items-center justify-between border-t border-zinc-900 pt-4 text-xs text-zinc-500">
                   <div className="flex items-center gap-3">
                     <span>
-                      By{" "}
                       <strong className="text-zinc-300">
-                        {incident.reportedBy}
+                        {incident.author.nickname}
                       </strong>
                     </span>
                     <span>•</span>
-                    <span>{incident.reportedAt}</span>
+                    <span>{formatDateTime(incident.createdAt)}</span>
                   </div>
 
                   <Link

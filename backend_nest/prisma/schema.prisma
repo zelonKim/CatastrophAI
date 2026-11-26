@@ -48,10 +48,11 @@ model User {
 
 // 2. 글로벌 협정 
 model Pact {
-  id           String @id @default(uuid())
-  serialNumber Int    @unique @default(autoincrement()) // 고유 번호
-  title        String
-  statement    String
+  id        String @id @default(uuid())
+  title     String
+  statement String
+  category  String
+  goal      Int
 
   signs     Sign[]
   createdAt DateTime @default(now())
@@ -94,6 +95,8 @@ model PostComment {
   authorId  String
   author    User     @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
+
+  @@index([postId])
 }
 
 ///////////////////////////////////////////////////////////////////////////////////
@@ -105,11 +108,25 @@ enum IncidentStatus {
   REJECTED
 }
 
+enum IncidentCategory {
+  MISINFORMATION
+  LABOR_AND_ECONOMY
+  PRIVACY_BREACH
+  AUTONOMOUS_RISK
+  ALGORITHM_BIAS
+  SECURITY_VULNERABILITY
+  COPYRIGHT_AND_IP
+  HEALTH_AND_SAFETY
+  INTELLIGENCE_EXPLOSION
+  OTHER
+}
+
 model Incident {
   id          String            @id @default(uuid())
   title       String
   summary     String            @db.Text
-  category    String
+  detail      String            @db.Text
+  category    IncidentCategory
   occurredAt  DateTime // 실제 사건 발생일
   country     String // 사건 발생 국가명
   impactScale String? // (예: "12,000 jobs cut", "$4.5M lost")
