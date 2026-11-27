@@ -39,7 +39,7 @@ export class PostService {
 
   // 전체 게시글 목록 조회
   async getAllPosts() {
-    return await this.prisma.post.findMany({
+    const posts = await this.prisma.post.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
         author: {
@@ -47,13 +47,21 @@ export class PostService {
             id: true,
             nickname: true,
             avatarUrl: true,
+            country: true,
           },
         },
         _count: {
-          select: { comments: true }, // 댓글 개수 포함
+          select: {
+            upvotes: true,
+          },
         },
       },
     });
+
+    return posts.map(({ _count, ...post }) => ({
+      ...post,
+      upvoteCount: _count.upvotes,
+    }));
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////
@@ -68,6 +76,7 @@ export class PostService {
             id: true,
             nickname: true,
             avatarUrl: true,
+            country: true,
           },
         },
         comments: {

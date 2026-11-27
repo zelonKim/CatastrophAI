@@ -190,7 +190,7 @@ export default function SignUpPage() {
                 placeholder="citizen@example.com"
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
               />
             </div>
 
@@ -210,7 +210,7 @@ export default function SignUpPage() {
                 placeholder="At least 2 characters"
                 value={formData.nickname}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
               />
             </div>
 
@@ -231,7 +231,7 @@ export default function SignUpPage() {
                 placeholder="At least 8 characters with letters & numbers"
                 value={formData.password}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
               />
             </div>
 
@@ -250,7 +250,7 @@ export default function SignUpPage() {
                 placeholder="Please re-enter the password"
                 value={formData.passwordConfirm}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
               />
             </div>
 
@@ -268,12 +268,12 @@ export default function SignUpPage() {
                   name="country"
                   value={formData.country}
                   onChange={handleChange}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
                 >
                   {COUNTRIES.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.name}
-                    </option>
+                     <option key={c.code} value={c.name}>
+                    {c.name}
+                  </option>
                   ))}
                 </select>
               </div>

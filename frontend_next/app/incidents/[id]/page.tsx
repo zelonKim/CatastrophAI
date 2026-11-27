@@ -2,19 +2,41 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
 import { client } from "@/api/client";
 import { formatDateTime } from "@/utils/formatDateTime";
 import { useParams } from "next/navigation";
 import { IncidentDetailResponse } from "@/types/incident/IncidentDetailResponse";
+import { useCreateCommentMutation } from "@/hooks/incident/useCreateCommentMutation";
+import { IncidentCommentDto } from "@/types/incident/IncidentCommentDto";
+import { useDeleteCommentMutation } from "@/hooks/incident/useDeleteCommentMutation";
+import { Trash2 } from "lucide-react";
+import { useDeleteIncidentMutation } from "@/hooks/incident/useDeleteIncidentMutation";
+import EditIncidentModal from "@/components/EditIncidentModal";
+import { UserProfile } from "@/types/user/UserProfile";
+import { getMyProfile } from "@/api/user/getMyProfile";
 
 export default function IncidentDetailPage() {
   const { id: incidentId } = useParams<{ id: string }>();
-  const queryClient = useQueryClient();
 
   const [commentInput, setCommentInput] = useState<string>("");
+  const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
+
+  const handleEditIncident = () => {
+    setIsEditModalOpen(true);
+  };
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { data: myProfile } = useQuery<UserProfile>({
+    queryKey: ["myProfile"],
+    queryFn: getMyProfile,
+    retry: false,
+  });
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   const {
     data: incident,
@@ -30,31 +52,52 @@ export default function IncidentDetailPage() {
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  const { mutate: createComment, isPending: isSubmitting } = useMutation({
-    mutationFn: async (content: string) => {
-      const response = await client.post(`/incidents/${incidentId}/comment`, {
-        content,
-      });
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["incident", incidentId] });
-      setCommentInput("");
-    },
-    onError: (error: any) => {
-      alert(error?.response?.data?.message || "Failed to post comment.");
-    },
-  });
+  const { mutate: deleteIncidentMutate, isPending: deleteIncidentPending } =
+    useDeleteIncidentMutation();
+
+  const handleDeleteIncident = () => {
+    if (
+      window.confirm("Are you sure you want to delete this incident report?")
+    ) {
+      deleteIncidentMutate(incidentId);
+    }
+  };
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+  const { mutate: createCommentMutate, isPending: createCommentPending } =
+    useCreateCommentMutation(incidentId);
+
   const handleCommentSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
-    if (!commentInput.trim()) {
+
+    const trimmedCommentInput = commentInput.trim();
+
+    if (!trimmedCommentInput) {
       alert("Please enter the comment");
       return;
     }
-    createComment(commentInput.trim());
+
+    const createCommentPaylod: IncidentCommentDto = {
+      incidentId,
+      content: trimmedCommentInput,
+    };
+
+    createCommentMutate(createCommentPaylod, {
+      onSuccess: () => {
+        setCommentInput("");
+      },
+    });
+  };
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { mutate: deleteCommentMutate } = useDeleteCommentMutation(incidentId);
+
+  const handleDeleteComment = (commentId: string) => {
+    if (window.confirm("Are you sure you want to delete this comment?")) {
+      deleteCommentMutate(commentId);
+    }
   };
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -81,12 +124,6 @@ export default function IncidentDetailPage() {
           <h1 className="text-xl font-bold text-zinc-300">
             Incident not found.
           </h1>
-          <Link
-            href="/incidents"
-            className="mt-4 rounded-xl bg-yellow-300 px-5 py-2.5 text-xs font-extrabold text-black transition hover:bg-yellow-400"
-          >
-            Back to Incident Archive
-          </Link>
         </main>
         <FooterNavbar />
       </div>
@@ -101,7 +138,7 @@ export default function IncidentDetailPage() {
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-12">
         {/* Back Link */}
-        <div className="mb-8">
+        <div className="flex justify-between mb-8">
           <Link
             href="/incidents"
             className="inline-flex items-center gap-2 text-xs font-bold text-zinc-400 transition hover:text-yellow-300"
@@ -113,7 +150,7 @@ export default function IncidentDetailPage() {
         {/* Top Badges & Status */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded border border-zinc-800 bg-zinc-950 px-3 py-1 text-xs font-bold uppercase tracking-wider text-yellow-300">
+            <span className="rounded border border-zinc-800 bg-zinc-950 px-3 py-1 text-xs font-bold uppercase tracking-wider text-yellow-400">
               {incident.category}
             </span>
             <span className="rounded bg-zinc-900 px-2.5 py-1 text-xs font-bold text-zinc-400">
@@ -124,9 +161,9 @@ export default function IncidentDetailPage() {
           <span
             className={`rounded px-3 py-1 text-xs font-black tracking-wider ${
               incident.status === "VERIFIED"
-                ? "bg-yellow-300 text-black"
+                ? "bg-yellow-400 text-black"
                 : incident.status === "REJECTED"
-                  ? "bg-red-950 text-red-400 border border-red-900"
+                  ? " text-black  bg-red-500"
                   : "border border-zinc-700 bg-zinc-900 text-zinc-400"
             }`}
           >
@@ -144,7 +181,7 @@ export default function IncidentDetailPage() {
 
         {/* Reporter & Date Bar */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-zinc-800 py-4 text-xs text-zinc-400">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center  gap-3">
             <span>
               Reported by{" "}
               <strong className="text-white">
@@ -154,6 +191,27 @@ export default function IncidentDetailPage() {
             <span>•</span>
             <span>{formatDateTime(incident.createdAt)}</span>
           </div>
+
+          {(myProfile?.role === "ADMIN" ||
+            myProfile?.id === incident.authorId) && (
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={handleEditIncident}
+                className="rounded-xl border border-blue-900/60 bg-blue-950/30 px-3 py-1 text-xs font-bold text-blue-400 transition hover:bg-blue-900/40 hover:text-blue-300 cursor-pointer"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteIncident}
+                disabled={deleteIncidentPending}
+                className=" rounded-xl border border-red-900/60 bg-red-950/30 px-3 py-1 text-xs font-bold text-red-400 transition hover:bg-red-900/40 hover:text-red-500 disabled:opacity-50 cursor-pointer"
+              >
+                {deleteIncidentPending ? "Deleting..." : "Delete "}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Key Incident Metadata Grid */}
@@ -187,7 +245,7 @@ export default function IncidentDetailPage() {
         {/* Full Incident Report (detail 필드) */}
         <section className="mb-12 rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
           <h2 className="mb-5 text-lg font-extrabold text-white">
-            Detailed Incident Analysis
+            Incident Details
           </h2>
           <div className="whitespace-pre-line text-sm leading-relaxed text-zinc-300">
             {incident.detail}
@@ -197,11 +255,9 @@ export default function IncidentDetailPage() {
         {/* Source URL Archive (존재하는 경우만 표시) */}
         {incident.sourceUrl && (
           <section className="mb-14">
-            <h2 className="mb-4 text-lg font-extrabold text-white">
-              Verified Source Archive
-            </h2>
+            <h2 className="mb-4 text-lg font-extrabold text-white">Link URL</h2>
             <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 flex items-center justify-between">
-              <span className="text-sm font-bold text-zinc-300 truncate max-w-lg">
+              <span className="text-sm font-bold text-zinc-300 truncate max-w-2xl">
                 {incident.sourceUrl}
               </span>
               <a
@@ -210,7 +266,7 @@ export default function IncidentDetailPage() {
                 rel="noopener noreferrer"
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-800 bg-black px-3.5 py-2 text-xs font-bold text-zinc-300 transition hover:border-yellow-300 hover:text-yellow-300"
               >
-                Inspect Source ↗
+                open link ↗
               </a>
             </div>
           </section>
@@ -219,7 +275,7 @@ export default function IncidentDetailPage() {
         {/* Citizen Verification & Notes (Comments) */}
         <section>
           <h2 className="mb-6 text-lg font-extrabold text-white">
-            Recent Comment ({incident.comments.length})
+            Comment ({incident.comments.length})
           </h2>
 
           <div className="space-y-3">
@@ -228,10 +284,18 @@ export default function IncidentDetailPage() {
                 key={cmt.id}
                 className="group relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950/60 px-6 py-4 backdrop-blur-sm transition-all duration-300 hover:border-yellow-300/40 hover:bg-zinc-950"
               >
-                {/* 상단 프로필 및 작성일 영역 */}
+                <button
+                  type="button"
+                  onClick={() => handleDeleteComment(cmt.id)}
+                  className="scale-80 absolute right-2 top-1 rounded-lg p-1.5 text-zinc-500 transition hover:bg-red-950/40 hover:text-red-400 cursor-pointer"
+                  title="Delete comment"
+                  aria-label="Delete comment"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+                {/* 상단 프로필, 작성일 및 삭제 버튼 영역 */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    {/* 아바타 이미지 또는 이니셜 뱃지 */}
                     {cmt.author?.avatarUrl ? (
                       <img
                         src={cmt.author.avatarUrl}
@@ -249,20 +313,21 @@ export default function IncidentDetailPage() {
                         {cmt.author?.nickname || "Anonymous"}
                       </span>
                       <span className="text-[12px] font-medium text-zinc-500">
-                        {cmt.author.email}
+                        {cmt.author?.email}
                       </span>
                     </div>
                   </div>
 
-                  <span className="text-[12px] text-zinc-500 ">
-                    {formatDateTime(cmt.createdAt)}
-                  </span>
+                  {/* 우측 상단 날짜 및 삭제 버튼 그룹 */}
+                  <div className="flex items-center gap-3 mr-5">
+                    <span className="text-[12px] text-zinc-500">
+                      {formatDateTime(cmt.createdAt)}
+                    </span>
+                  </div>
                 </div>
 
-                {/* 구분선 */}
                 <div className="my-3 h-[1px] w-full bg-zinc-900/80" />
 
-                {/* 댓글 본문 내용 */}
                 <p className="text-sm leading-relaxed text-zinc-300 pl-1">
                   {cmt.content}
                 </p>
@@ -282,10 +347,10 @@ export default function IncidentDetailPage() {
             <div className="mt-3 flex justify-end">
               <button
                 type="submit"
-                disabled={isSubmitting || !commentInput.trim()}
-                className="rounded-lg bg-yellow-300 px-5 py-2.5 text-xs font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-40 cursor-pointer"
+                disabled={createCommentPending || !commentInput.trim()}
+                className="rounded-lg bg-yellow-300 px-5 py-2.5 text-sm font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-40 cursor-pointer"
               >
-                {isSubmitting ? "Posting..." : "Comment"}
+                {createCommentPending ? "Commenting..." : "Comment"}
               </button>
             </div>
           </form>
@@ -293,6 +358,15 @@ export default function IncidentDetailPage() {
       </main>
 
       <FooterNavbar />
+
+      {incident && (
+        <EditIncidentModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          incident={incident}
+          isAdmin={myProfile?.role === "ADMIN"}
+        />
+      )}
     </div>
   );
 }

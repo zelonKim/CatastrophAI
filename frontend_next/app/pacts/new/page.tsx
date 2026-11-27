@@ -108,9 +108,9 @@ export default function NewPactPage() {
       {/* 상단 네비게이션바 컴포넌트 */}
       <HeaderNavbar />
 
-      <main className="mx-auto w-full max-w-3xl px-6 py-12 flex-grow">
+      <main className="mx-auto w-full max-w-3xl px-6 py-12 flex-grow ">
         {/* Page Header */}
-        <div className="mb-8 flex items-center justify-between border-b border-zinc-900 pb-6">
+        <div className="mb-9 flex items-center justify-between  ">
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white">
               Draft a Global Pact
@@ -143,7 +143,7 @@ export default function NewPactPage() {
               placeholder="e.g., Global Moratorium on Autonomous Lethal AI Systems"
               maxLength={100}
               required
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -162,7 +162,7 @@ export default function NewPactPage() {
               placeholder="e.g., Global Moratorium on Autonomous Lethal AI Systems"
               maxLength={100}
               required
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -181,7 +181,7 @@ export default function NewPactPage() {
               placeholder="Detail the core principles, arguments, and collective demands of this pact..."
               rows={8}
               required
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none resize-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none resize-none"
             />
           </div>
           <div>
@@ -199,7 +199,7 @@ export default function NewPactPage() {
               placeholder="e.g., 10,000"
               required
               onChange={handleGoalChange}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -214,7 +214,7 @@ export default function NewPactPage() {
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-900">
             <Link
               href="/pacts"
-              className="rounded-xl border border-zinc-800 px-5 py-3 text-sm font-bold text-zinc-400 transition hover:text-white hover:bg-red-500"
+              className="rounded-xl border border-zinc-700 px-5 py-3 text-sm font-bold text-zinc-400 transition hover:text-white hover:bg-red-500"
             >
               Cancel
             </Link>

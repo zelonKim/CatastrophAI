@@ -1,9 +1,12 @@
 "use client";
 
+import { getIncidents } from "@/api/incident/getIncidents";
 import { getPacts } from "@/api/pact/getPacts";
 import FooterNavbar from "@/components/FooterNavbar";
 import HeaderNavbar from "@/components/HeaderNavbar";
+import { IncidentItem } from "@/types/incident/IncidentItem";
 import { calculatePercent } from "@/utils/calculatePercent";
+import { formatDateTime } from "@/utils/formatDateTime";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
@@ -16,35 +19,16 @@ export default function HomePage() {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  const recentIncidents = [
-    {
-      id: "inc-101",
-      category: "MISINFORMATION",
-      status: "VERIFIED",
-      title: "Deepfake Voice Scam Impersonating Emergency Services",
-      summary:
-        "Automated voice cloning model used at scale to intercept emergency dispatch lines across multiple municipalities.",
-      reportedAt: "2 hours ago",
-    },
-    {
-      id: "inc-102",
-      category: "LABOR & ECONOMY",
-      status: "VERIFIED",
-      title: "Mass Layoffs Replaced by Unaudited Automated Triage",
-      summary:
-        "Over 3,000 customer support and claims specialists terminated without human-in-the-loop oversight protocols.",
-      reportedAt: "5 hours ago",
-    },
-    {
-      id: "inc-103",
-      category: "PRIVACY BREACH",
-      status: "PENDING",
-      title: "Unauthorized Scraping of Private Medical Records for Training",
-      summary:
-        "Dataset leak reveals millions of patient diagnostics ingested into open-weight foundation models.",
-      reportedAt: "1 day ago",
-    },
-  ];
+  const { data: incidents = [], isPending: incidentsPending } = useQuery<
+    IncidentItem[]
+  >({
+    queryKey: ["incidents"],
+    queryFn: getIncidents,
+  });
+
+  const recentValidIncidents = incidents
+    .filter((item) => item.status === "VERIFIED" || item.status === "PENDING")
+    .slice(0, 3);
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -68,7 +52,7 @@ export default function HomePage() {
               </span>
             </h1>
 
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg ">
               Document real-world AI harms, sign binding public pacts, and unite
               with citizens worldwide to demand human-first accountability
               before it is too late.
@@ -80,7 +64,7 @@ export default function HomePage() {
                 href="/pacts"
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-yellow-300 px-7 py-4 text-base font-extrabold text-black transition hover:bg-yellow-400 sm:w-auto"
               >
-                Sign the Active Pact
+                Sign the Pacts
                 <svg
                   className="h-5 w-5"
                   fill="none"
@@ -100,7 +84,7 @@ export default function HomePage() {
                 href="/incidents/new"
                 className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950 px-7 py-4 text-base font-bold text-white transition hover:border-yellow-300 hover:text-yellow-300 sm:w-auto"
               >
-                Report an AI Incident
+                Report an AI Incidents
               </Link>
             </div>
           </div>
@@ -143,7 +127,7 @@ export default function HomePage() {
                       <h2 className="mt-4 text-2xl font-extrabold text-white sm:text-3xl line-clamp-2">
                         {latestPact.title}
                       </h2>
-                      <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base line-clamp-5 lg:line-clamp-3">
+                      <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base line-clamp-4 md:line-clamp-3">
                         {latestPact.statement}
                       </p>
 
@@ -206,58 +190,90 @@ export default function HomePage() {
                 href="/incidents"
                 className="text-sm font-bold text-yellow-300 hover:underline"
               >
-                View all reported incidents →
+                View All Incidents →
               </Link>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-3">
-              {recentIncidents.map((incident) => (
-                <article
-                  key={incident.id}
-                  className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-950 p-6 transition hover:border-yellow-300/60"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold tracking-wider text-zinc-400">
-                        {incident.category}
-                      </span>
-                      <span
-                        className={`rounded px-2 py-0.5 text-[11px] font-extrabold ${
-                          incident.status === "VERIFIED"
-                            ? "bg-yellow-300 text-black"
-                            : "border border-zinc-700 bg-zinc-900 text-zinc-400"
-                        }`}
-                      >
-                        {incident.status}
-                      </span>
+            {incidentsPending ? (
+              <div className="flex flex-col items-center justify-center py-16">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-800 border-t-yellow-300" />
+                <p className="mt-4 text-xs font-semibold text-zinc-500">
+                  Loading incidents...
+                </p>
+              </div>
+            ) : recentValidIncidents.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-10 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900 text-yellow-300">
+                  📑
+                </div>
+                <h3 className="mt-4 text-lg font-extrabold text-white">
+                  No Valid AI Incidents
+                </h3>
+                <p className="mt-2 max-w-sm text-xs leading-relaxed text-zinc-400">
+                  There are currently no valid AI incidents registered.{" "}
+                  <br></br>Be the first to initiate a new incident report.
+                </p>
+              </div>
+            ) : (
+              <div
+                className={`grid gap-6 ${
+                  recentValidIncidents.length === 1
+                    ? "md:grid-cols-1"
+                    : recentValidIncidents.length === 2
+                      ? "md:grid-cols-2"
+                      : "md:grid-cols-3"
+                }`}
+              >
+                {recentValidIncidents.map((incident) => (
+                  <article
+                    key={incident.id}
+                    className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-950 p-6 transition hover:border-yellow-300/60"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold tracking-wider text-zinc-400">
+                          {incident.category}
+                        </span>
+                        <span
+                          className={`rounded px-2 py-0.5 text-[11px] font-extrabold ${
+                            incident.status === "VERIFIED"
+                              ? "bg-yellow-400 text-black"
+                              : "border border-zinc-700 bg-zinc-900 text-zinc-400"
+                          }`}
+                        >
+                          {incident.status}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-4 text-lg font-bold leading-snug text-white line-clamp-3">
+                        <Link
+                          href={`/incidents/${incident.id}`}
+                          className="hover:text-yellow-300"
+                        >
+                          {incident.title}
+                        </Link>
+                      </h3>
+
+                      <p className="mt-2.5 text-sm leading-relaxed text-zinc-400 line-clamp-5">
+                        {incident.summary}
+                      </p>
                     </div>
 
-                    <h3 className="mt-4 text-lg font-bold leading-snug text-white">
+                    <div className="mt-6 flex items-center justify-between border-t border-zinc-900 pt-4 text-xs text-zinc-500">
+                      <span>
+                        Reported on {formatDateTime(incident.createdAt)}
+                      </span>
                       <Link
                         href={`/incidents/${incident.id}`}
-                        className="hover:text-yellow-300"
+                        className="font-semibold text-zinc-300 hover:text-yellow-300"
                       >
-                        {incident.title}
+                        Read details →
                       </Link>
-                    </h3>
-
-                    <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
-                      {incident.summary}
-                    </p>
-                  </div>
-
-                  <div className="mt-6 flex items-center justify-between border-t border-zinc-900 pt-4 text-xs text-zinc-500">
-                    <span>Reported {incident.reportedAt}</span>
-                    <Link
-                      href={`/incidents/${incident.id}`}
-                      className="font-semibold text-zinc-300 hover:text-yellow-300"
-                    >
-                      Read details →
-                    </Link>
-                  </div>
-                </article>
-              ))}
-            </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -280,7 +296,7 @@ export default function HomePage() {
                   href="/forum"
                   className="mt-6 inline-block text-sm font-bold text-yellow-300 hover:underline"
                 >
-                  Enter Community Forum →
+                  Enter Forum →
                 </Link>
               </div>
 
@@ -289,7 +305,7 @@ export default function HomePage() {
                   02
                 </div>
                 <h3 className="text-2xl font-extrabold text-white">
-                  Real-Time Action Rooms
+                  Real-Time Live Chat
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
                   Join live topic chat rooms to coordinate rapid responses,
@@ -300,7 +316,7 @@ export default function HomePage() {
                   href="/chats"
                   className="mt-6 inline-block text-sm font-bold text-yellow-300 hover:underline"
                 >
-                  Join Live Chat Rooms →
+                  Join Live Chat →
                 </Link>
               </div>
             </div>

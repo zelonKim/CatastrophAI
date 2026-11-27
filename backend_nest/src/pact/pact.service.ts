@@ -13,7 +13,7 @@ export class PactService {
   // 모든 협정 조회하기
   async getAllPacts() {
     const pacts = await this.prisma.pact.findMany({
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: 'desc' },
       include: {
         _count: {
           select: { signs: true }, // 각 Pact에 몇 명이 서명했는지 카운트
@@ -135,7 +135,6 @@ export class PactService {
   //////////////////////////////////////////////////////////////////////////
 
   // 협정 삭제하기
-
   async deletePact(pactId: string) {
     const existPact = await this.prisma.pact.findUnique({
       where: { id: pactId },

@@ -1,1 +1,1 @@
-export type IncidentStatus = "PENDING" | "VERIFIED" | "REJECTED"
+export type IncidentStatus = "PENDING" | "VERIFIED" | "REJECTED";

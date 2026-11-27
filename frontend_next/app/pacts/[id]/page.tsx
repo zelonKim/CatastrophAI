@@ -104,12 +104,12 @@ export default function PactDetailPage() {
       <HeaderNavbar />
 
       <main className="flex-1 mx-auto w-full max-w-4xl px-6 py-12">
-        <div className="flex justify-end">
+        <div className="mb-8">
           <Link
             href="/pacts"
             className=" inline-flex items-center  gap-2 text-xs font-bold text-zinc-400 transition hover:text-yellow-300"
           >
-            ← Back to Pacts
+            ← Back to Pact Archive
           </Link>
         </div>
 
@@ -129,14 +129,14 @@ export default function PactDetailPage() {
         </h1>
 
         {myProfile?.role === "ADMIN" && (
-          <div className="flex justify-end -mb-3 mr-1">
+          <div className="flex justify-end -mb-5 mr-1">
             <button
               type="button"
               onClick={handleDeletePact}
               disabled={deletePactPending}
-              className=" rounded-xl border border-red-900/60 bg-red-950/30 px-4 py-2 text-xs font-bold text-red-400 transition hover:bg-red-900/40 hover:text-red-500 disabled:opacity-50 cursor-pointer"
+              className="rounded-xl border border-red-900/60 bg-red-950/30 px-3 py-1 text-xs font-bold text-red-400 transition hover:bg-red-900/40 hover:text-red-500 disabled:opacity-50 cursor-pointer"
             >
-              {deletePactPending ? "Deleting..." : "Delete Pact"}
+              {deletePactPending ? "Deleting..." : "Delete"}
             </button>
           </div>
         )}

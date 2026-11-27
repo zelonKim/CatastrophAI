@@ -217,7 +217,6 @@ export class IncidentService {
     return await this.prisma.incidentComment.findMany({
       where: { incidentId },
       orderBy: { createdAt: 'desc' },
-      take: 20,
       include: {
         author: {
           select: {
@@ -243,7 +242,6 @@ export class IncidentService {
       throw new NotFoundException('Comment not found.');
     }
 
-    // 작성자가 아니고 관리자도 아니라면 권한 없음
     if (comment.authorId !== userId && userRole !== 'ADMIN') {
       throw new ForbiddenException(
         'You are not authorized to delete this comment.',

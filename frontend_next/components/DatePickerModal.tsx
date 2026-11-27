@@ -100,11 +100,11 @@ export default function DatePickerModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-xs"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-950 p-10 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border  bg-zinc-950 p-10 shadow-2xl border-yellow-300/40"
       >
         {/* 상단 연/월 네비게이션 */}
         <div className="mb-4 flex items-center justify-between">

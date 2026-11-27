@@ -10,6 +10,7 @@ import { CreateIncidentDto } from "@/types/incident/CreateIncidentDto";
 import DatePickerModal from "@/components/DatePickerModal";
 import { COUNTRIES } from "@/constants/COUNTRIES";
 import { INCIDENT_CATEGORIES } from "@/constants/INCIDENT_CATEGORIES";
+import { Calendar } from "lucide-react";
 
 export default function NewIncidentPage() {
   const router = useRouter();
@@ -95,7 +96,7 @@ export default function NewIncidentPage() {
 
       <main className="flex-1 mx-auto w-full max-w-3xl px-6 py-12">
         <div className="mb-8">
-          <span className="inline-block rounded bg-zinc-900 border border-zinc-800 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-yellow-300">
+          <span className="inline-block rounded bg-zinc-900 border border-zinc-700 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-yellow-300">
             Public Archive
           </span>
           <h1 className="mt-3 text-3xl font-extrabold text-white sm:text-4xl">
@@ -121,7 +122,7 @@ export default function NewIncidentPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Autonomous trading agent executed unauthorized liquidation"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -133,7 +134,7 @@ export default function NewIncidentPage() {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none cursor-pointer"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none cursor-pointer"
             >
               <option value="" disabled>
                 Select an category
@@ -156,7 +157,7 @@ export default function NewIncidentPage() {
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Please enter the summary of incident."
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm leading-relaxed text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm leading-relaxed text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -169,7 +170,7 @@ export default function NewIncidentPage() {
               value={detail}
               onChange={(e) => setDetail(e.target.value)}
               placeholder="Please enter the detail of incident."
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm leading-relaxed text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm leading-relaxed text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
             />
           </div>
           {/* 3. Occurred At & Country (Grid) */}
@@ -181,26 +182,13 @@ export default function NewIncidentPage() {
               <button
                 type="button"
                 onClick={() => setIsDateModalOpen(true)}
-                className="flex w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-left text-sm transition hover:border-zinc-700 focus:border-yellow-300 focus:outline-none cursor-pointer"
+                className="flex w-full items-center justify-between rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-left text-sm transition hover:border-zinc-700 focus:border-yellow-300 focus:outline-none cursor-pointer"
               >
                 <span className={occurredAt ? "text-white" : "text-zinc-500"}>
                   {occurredAt || "YYYY-MM-DD"}
                 </span>
-                {/* 밝은 캘린더 SVG 아이콘 */}
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4 text-yellow-300"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                  />
-                </svg>
+
+                <Calendar size={16} />
               </button>
 
               {/* 달력 모달 */}
@@ -219,7 +207,7 @@ export default function NewIncidentPage() {
               <select
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none cursor-pointer"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none cursor-pointer"
               >
                 <option value="" disabled>
                   Select a country
@@ -244,7 +232,7 @@ export default function NewIncidentPage() {
               value={impactScale}
               onChange={(e) => setImpactScale(e.target.value)}
               placeholder="e.g., '12,000 jobs cut', '$4.5M lost'"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -259,7 +247,7 @@ export default function NewIncidentPage() {
               value={sourceUrl}
               onChange={(e) => setSourceUrl(e.target.value)}
               placeholder="https://"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -275,7 +263,7 @@ export default function NewIncidentPage() {
             <button
               type="button"
               onClick={() => router.back()}
-              className="rounded-xl border border-zinc-800 px-6 py-3.5 text-sm font-bold text-zinc-400 transition hover:border-red-500  cursor-pointer hover:text-red-500"
+              className="rounded-xl border border-zinc-700 px-6 py-3.5 text-sm font-bold text-zinc-400 transition hover:border-red-500  cursor-pointer hover:text-red-500"
             >
               Cancel
             </button>

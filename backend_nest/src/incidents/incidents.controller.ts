@@ -1,4 +1,4 @@
-// src/incident/incident.controller.ts
+
 import {
   Controller,
   Get,

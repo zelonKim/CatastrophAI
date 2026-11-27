@@ -101,7 +101,7 @@ export default function LoginPage() {
                 placeholder="citizen@example.com"
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
               />
             </div>
 
@@ -123,7 +123,7 @@ export default function LoginPage() {
                   placeholder="Please enter your password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
                 />
                 <Link
                   href="/forgot-password"

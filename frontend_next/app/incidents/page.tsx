@@ -42,6 +42,19 @@ export default function IncidentsPage() {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+  if (isPending) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#111111] text-white">
+        <HeaderNavbar />
+        <main className="flex flex-1 items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-800 border-t-yellow-300" />
+        </main>
+        <FooterNavbar />
+      </div>
+    );
+  }
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
+
   return (
     <div className="min-h-screen bg-[#111111] text-white selection:bg-yellow-300 selection:text-black">
       <HeaderNavbar />
@@ -80,7 +93,7 @@ export default function IncidentsPage() {
                 d="M12 4.5v15m7.5-7.5h-15"
               />
             </svg>
-            Report an Incident
+            New Incident
           </Link>
         </div>
 
@@ -112,20 +125,22 @@ export default function IncidentsPage() {
 
           {/* Status Toggle */}
           <div className="flex items-center justify-end gap-2">
-            {(["ALL", "VERIFIED", "PENDING"] as const).map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => setStatusFilter(status)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-extrabold tracking-wider transition ${
-                  statusFilter === status
-                    ? "bg-yellow-300 text-black"
-                    : "cursor-pointer border border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-white"
-                }`}
-              >
-                {status}
-              </button>
-            ))}
+            {(["ALL", "VERIFIED", "PENDING", "REJECTED"] as const).map(
+              (status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setStatusFilter(status)}
+                  className={`rounded-lg px-3.5 py-2 text-xs font-extrabold tracking-wider transition ${
+                    statusFilter === status
+                      ? "bg-yellow-300 text-black"
+                      : "cursor-pointer border border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-white"
+                  }`}
+                >
+                  {status}
+                </button>
+              ),
+            )}
           </div>
         </div>
 
@@ -183,7 +198,7 @@ export default function IncidentsPage() {
                   {/* Top Metadata Row */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="rounded border border-zinc-800 bg-black px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-zinc-300">
+                      <span className="rounded border border-zinc-800 bg-black px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-yellow-400">
                         {incident.category}
                       </span>
                       <span className="rounded bg-zinc-900 px-2 py-0.5 text-[11px] font-bold text-zinc-400">
@@ -194,8 +209,10 @@ export default function IncidentsPage() {
                     <span
                       className={`rounded px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider ${
                         incident.status === "VERIFIED"
-                          ? "bg-yellow-300 text-black"
-                          : "border border-zinc-700 bg-zinc-900 text-zinc-400"
+                          ? "bg-yellow-400 text-black"
+                          : incident.status === "REJECTED"
+                            ? " bg-red-500  text-black"
+                            : "border border-zinc-700 bg-zinc-900 text-zinc-400"
                       }`}
                     >
                       {incident.status}

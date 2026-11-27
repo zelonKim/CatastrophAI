@@ -2,13 +2,22 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  Inject,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { PrismaService } from 'prisma/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { R2_CLIENT } from 'utils/r2.provider';
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import type { Express } from 'express';
+import 'multer';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(R2_CLIENT) private readonly s3Client: S3Client,
+  ) {}
 
   // 내 정보 조회
   async getMyProfile(userId: string) {
@@ -82,5 +91,30 @@ export class UsersService {
     return await this.prisma.user.delete({
       where: { id: userId },
     });
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////////////////
+
+  async uploadImage(
+    userId: string,
+    file: Express.Multer.File,
+  ): Promise<string> {
+    const fileExtension = file.originalname.split('.').pop() || 'jpg';
+    const fileName = `${userId}-${Date.now()}.${fileExtension}`;
+
+    try {
+      await this.s3Client.send(
+        new PutObjectCommand({
+          Bucket: process.env.R2_BUCKET_NAME,
+          Key: fileName,
+          Body: file.buffer,
+          ContentType: file.mimetype,
+        }),
+      );
+      return `${process.env.R2_PUBLIC_URL}/${fileName}`;
+    } catch (error) {
+      console.error('R2 Upload Error:', error);
+      throw new InternalServerErrorException('error in uploading image');
+    }
   }
 }

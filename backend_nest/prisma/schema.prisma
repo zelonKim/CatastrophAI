@@ -32,6 +32,7 @@ model User {
 
   posts        Post[]
   postComments PostComment[]
+  postUpvotes  PostUpvote[]
 
   incidents        Incident[]
   incidentComments IncidentComment[]
@@ -83,6 +84,7 @@ model Post {
   authorId    String
   author      User          @relation(fields: [authorId], references: [id], onDelete: SetNull)
   comments    PostComment[]
+  upvotes     PostUpvote[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 }
@@ -97,6 +99,19 @@ model PostComment {
   createdAt DateTime @default(now())
 
   @@index([postId])
+}
+
+model PostUpvote {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+  @@index([postId])
+  @@index([userId])
 }
 
 ///////////////////////////////////////////////////////////////////////////////////
