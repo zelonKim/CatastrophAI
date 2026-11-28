@@ -67,7 +67,7 @@ export class PostService {
   ////////////////////////////////////////////////////////////////////////////////////////////
 
   // 특정 게시글 상세 조회
-  async getPostById(postId: string) {
+  async getPostById(userId: string, postId: string) {
     const post = await this.prisma.post.findUnique({
       where: { id: postId },
       include: {
@@ -87,8 +87,14 @@ export class PostService {
                 id: true,
                 nickname: true,
                 avatarUrl: true,
+                email: true,
               },
             },
+          },
+        },
+        _count: {
+          select: {
+            upvotes: true,
           },
         },
       },
@@ -98,13 +104,33 @@ export class PostService {
       throw new NotFoundException('Post not found.');
     }
 
-    return post;
+    const myUpvote = await this.prisma.postUpvote.findUnique({
+      where: {
+        postId_userId: {
+          postId,
+          userId,
+        },
+      },
+    });
+
+    const { _count, ...postRest } = post;
+
+    return {
+      ...postRest,
+      upvoteCount: _count.upvotes,
+      isUpvoteByMe: !!myUpvote,
+    };
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////
 
   //  게시글 수정
-  async updatePost(userId: string, postId: string, dto: UpdatePostDto) {
+  async updatePost(
+    userId: string,
+    userRole: string,
+    postId: string,
+    dto: UpdatePostDto,
+  ) {
     const post = await this.prisma.post.findUnique({
       where: { id: postId },
     });
@@ -113,7 +139,7 @@ export class PostService {
       throw new NotFoundException('Post not found.');
     }
 
-    if (post.authorId !== userId) {
+    if (post.authorId !== userId && userRole !== 'ADMIN') {
       throw new ForbiddenException(
         'You are not authorized to update this post.',
       );
@@ -152,6 +178,81 @@ export class PostService {
     return await this.prisma.post.delete({
       where: { id: postId },
     });
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////////////////
+
+  async toggleUpvote(userId: string, postId: string) {
+    const post = await this.prisma.post.findUnique({
+      where: { id: postId },
+    });
+
+    if (!post) {
+      throw new NotFoundException('Post not found.');
+    }
+
+    const existingUpvote = await this.prisma.postUpvote.findUnique({
+      where: {
+        postId_userId: {
+          postId,
+          userId,
+        },
+      },
+    });
+
+    let isUpvotedByMe = false;
+
+    if (existingUpvote) {
+      try {
+        await this.prisma.postUpvote.delete({
+          where: {
+            id: existingUpvote.id,
+          },
+        });
+        isUpvotedByMe = false;
+      } catch (error: any) {
+        // 동시 요청으로 인해 이미 삭제된 경우(P2025)는 에러로 처리하지 않고 취소 상태로 반영
+        if (error.code !== 'P2025') {
+          throw error;
+        }
+        isUpvotedByMe = false;
+      }
+    } else {
+      try {
+        await this.prisma.postUpvote.create({
+          data: {
+            postId,
+            userId,
+          },
+        });
+        isUpvotedByMe = true;
+      } catch (error: any) {
+        // 동시 요청으로 인해 이미 생성된 경우(P2002)는 삭제 처리로 전환
+        if (error.code === 'P2002') {
+          const overlapUpvote = await this.prisma.postUpvote.findUnique({
+            where: { postId_userId: { postId, userId } },
+          });
+          if (overlapUpvote) {
+            await this.prisma.postUpvote
+              .delete({ where: { id: overlapUpvote.id } })
+              .catch(() => {});
+          }
+          isUpvotedByMe = false;
+        } else {
+          throw error;
+        }
+      }
+    }
+
+    const upvoteCount = await this.prisma.postUpvote.count({
+      where: { postId },
+    });
+
+    return {
+      message: isUpvotedByMe ? 'Upvoted successfully.' : 'Upvote cancelled.',
+      isUpvotedByMe,
+      upvoteCount,
+    };
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////

@@ -171,7 +171,7 @@ model IncidentComment {
 // 5. 실시간 단체 대화방 
 model ChatRoom {
   id           String        @id @default(uuid())
-  name         String
+  title        String
   description  String
   messages     ChatMessage[]
   createdAt    DateTime      @default(now())

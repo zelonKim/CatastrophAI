@@ -96,10 +96,10 @@ export default function NewIncidentPage() {
 
       <main className="flex-1 mx-auto w-full max-w-3xl px-6 py-12">
         <div className="mb-8">
-          <span className="inline-block rounded bg-zinc-900 border border-zinc-700 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-yellow-300">
+          <span className="inline-block rounded    text-xs font-bold uppercase tracking-wider text-yellow-400">
             Public Archive
           </span>
-          <h1 className="mt-3 text-3xl font-extrabold text-white sm:text-4xl">
+          <h1 className="mt-1 text-3xl font-extrabold text-white sm:text-4xl">
             Report an AI Incident
           </h1>
           <p className="mt-2 text-sm text-zinc-400">
@@ -110,7 +110,7 @@ export default function NewIncidentPage() {
 
         <form
           onSubmit={handleIncidentSubmit}
-          className="space-y-8 rounded-2xl border border-yellow-300/40 bg-zinc-950 p-8"
+          className="space-y-8 rounded-2xl border border-yellow-300/40 bg-zinc-900 p-8"
         >
           {/* 1. Title */}
           <div>
@@ -122,7 +122,7 @@ export default function NewIncidentPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Autonomous trading agent executed unauthorized liquidation"
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -134,7 +134,7 @@ export default function NewIncidentPage() {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none cursor-pointer"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none cursor-pointer"
             >
               <option value="" disabled>
                 Select an category
@@ -157,7 +157,7 @@ export default function NewIncidentPage() {
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Please enter the summary of incident."
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm leading-relaxed text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm leading-relaxed text-white placeholder-zinc-500 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -170,7 +170,7 @@ export default function NewIncidentPage() {
               value={detail}
               onChange={(e) => setDetail(e.target.value)}
               placeholder="Please enter the detail of incident."
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm leading-relaxed text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm leading-relaxed text-white placeholder-zinc-500 focus:border-yellow-300 focus:outline-none"
             />
           </div>
           {/* 3. Occurred At & Country (Grid) */}
@@ -182,7 +182,7 @@ export default function NewIncidentPage() {
               <button
                 type="button"
                 onClick={() => setIsDateModalOpen(true)}
-                className="flex w-full items-center justify-between rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-left text-sm transition hover:border-zinc-700 focus:border-yellow-300 focus:outline-none cursor-pointer"
+                className="flex w-full items-center justify-between rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-left text-sm transition hover:border-zinc-700 focus:border-yellow-300 focus:outline-none cursor-pointer"
               >
                 <span className={occurredAt ? "text-white" : "text-zinc-500"}>
                   {occurredAt || "YYYY-MM-DD"}
@@ -207,7 +207,7 @@ export default function NewIncidentPage() {
               <select
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none cursor-pointer"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none cursor-pointer"
               >
                 <option value="" disabled>
                   Select a country
@@ -232,7 +232,7 @@ export default function NewIncidentPage() {
               value={impactScale}
               onChange={(e) => setImpactScale(e.target.value)}
               placeholder="e.g., '12,000 jobs cut', '$4.5M lost'"
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -247,7 +247,7 @@ export default function NewIncidentPage() {
               value={sourceUrl}
               onChange={(e) => setSourceUrl(e.target.value)}
               placeholder="https://"
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -259,11 +259,11 @@ export default function NewIncidentPage() {
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 border-t border-zinc-900 pt-6">
+          <div className="flex items-center justify-end gap-3   border-t border-zinc-800 pt-6">
             <button
               type="button"
               onClick={() => router.back()}
-              className="rounded-xl border border-zinc-700 px-6 py-3.5 text-sm font-bold text-zinc-400 transition hover:border-red-500  cursor-pointer hover:text-red-500"
+              className="rounded-xl border border-zinc-700 px-6 py-3.5 text-sm font-bold text-zinc-400 transition hover:border-red-500  cursor-pointer hover:text-red-400"
             >
               Cancel
             </button>
@@ -272,7 +272,7 @@ export default function NewIncidentPage() {
               disabled={createIncidentPending}
               className="rounded-xl bg-yellow-300 px-8 py-3.5 text-sm font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-50 cursor-pointer"
             >
-              {createIncidentPending ? "Submitting..." : "Submit Report"}
+              {createIncidentPending ? "Submitting..." : "Submit"}
             </button>
           </div>
         </form>

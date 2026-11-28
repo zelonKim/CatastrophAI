@@ -119,10 +119,10 @@ export default function EditIncidentModal({
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-yellow-300/40 bg-zinc-950 p-6 sm:p-8 scrollbar-none">
-        <div className="mb-6 flex items-center justify-between border-b border-zinc-700 pb-4">
-          <h2 className="text-lg font-extrabold text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-yellow-300/40 bg-zinc-900 p-6 sm:p-8 scrollbar-none">
+        <div className="mb-6 flex items-center justify-between border-b border-zinc-800 pb-4">
+          <h2 className="text-xl font-extrabold text-white">
             Edit Incident Report
           </h2>
           <button
@@ -145,7 +145,7 @@ export default function EditIncidentModal({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-zinc-600  bg-zinc-900/80 px-4 py-3 text-left transition  text-sm text-white focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-600  bg-zinc-800 px-4 py-3 text-left transition  text-sm text-white focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -158,7 +158,7 @@ export default function EditIncidentModal({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
               >
                 {INCIDENT_CATEGORIES.map((cat) => (
                   <option key={cat.value} value={cat.value}>
@@ -176,7 +176,7 @@ export default function EditIncidentModal({
                 required
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
               >
                 <option value="" disabled>
                   Select a country
@@ -199,7 +199,7 @@ export default function EditIncidentModal({
               <button
                 type="button"
                 onClick={() => setIsDateModalOpen(true)}
-                className="flex w-full items-center justify-between rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-left text-sm transition hover:border-zinc-700 focus:border-yellow-300 focus:outline-none cursor-pointer"
+                className="flex w-full items-center justify-between rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-left text-sm transition hover:border-zinc-700 focus:border-yellow-300 focus:outline-none cursor-pointer"
               >
                 <span className={occurredAt ? "text-white" : "text-zinc-500"}>
                   {occurredAt || "YYYY-MM-DD"}
@@ -218,7 +218,7 @@ export default function EditIncidentModal({
                 placeholder='e.g. "12,000 jobs cut", "$4.5M lost"'
                 value={impactScale}
                 onChange={(e) => setImpactScale(e.target.value)}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
               />
             </div>
           </div>
@@ -233,7 +233,7 @@ export default function EditIncidentModal({
               placeholder="https://..."
               value={sourceUrl}
               onChange={(e) => setSourceUrl(e.target.value)}
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -247,7 +247,7 @@ export default function EditIncidentModal({
               required
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -260,7 +260,7 @@ export default function EditIncidentModal({
               rows={9}
               value={detail}
               onChange={(e) => setDetail(e.target.value)}
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3  text-sm text-white focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3  text-sm text-white focus:border-yellow-300 focus:outline-none"
             />
           </div>
           {/* Admin 전용 Status 변경 */}
@@ -272,7 +272,7 @@ export default function EditIncidentModal({
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as IncidentStatus)}
-                className=" w-full rounded-xl border border-yellow-300/40 bg-zinc-900/80 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
+                className=" w-full rounded-xl border border-yellow-300/40 bg-zinc-800 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
               >
                 {(["PENDING", "VERIFIED", "REJECTED"] as const).map((s) => (
                   <option key={s} value={s}>
@@ -288,7 +288,7 @@ export default function EditIncidentModal({
               {errorMessage}
             </p>
           )}
-          <div className="flex justify-end gap-3 border-t border-zinc-700 pt-4">
+          <div className="flex justify-end gap-3  pt-2">
             <button
               type="button"
               onClick={onClose}

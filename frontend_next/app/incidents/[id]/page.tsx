@@ -124,6 +124,13 @@ export default function IncidentDetailPage() {
           <h1 className="text-xl font-bold text-zinc-300">
             Incident not found.
           </h1>
+
+          <Link
+            href="/incidents"
+            className="flex flex-row gap-2 text-[13px] font-bold text-yellow-300 mt-2 hover:underline"
+          >
+            ← Back to Incidents
+          </Link>
         </main>
         <FooterNavbar />
       </div>

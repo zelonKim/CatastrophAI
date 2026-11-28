@@ -58,13 +58,23 @@ export default function ForumPage() {
   }
 
   if (isError) {
-    <div className="flex min-h-screen flex-col bg-[#111111] text-white">
-      <HeaderNavbar />
-      <main className="mx-auto flex flex-1 flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-xl font-bold text-zinc-300">Fail to load post.</h1>
-      </main>
-      <FooterNavbar />
-    </div>;
+    return (
+      <div className="flex min-h-screen flex-col bg-[#111111] text-white">
+        <HeaderNavbar />
+        <main className="mx-auto flex flex-1 flex-col items-center justify-center px-6 text-center">
+          <h1 className="text-xl font-bold text-zinc-300">
+            Fail to load Forum
+          </h1>
+          <Link
+            href="/"
+            className="flex flex-row gap-2 text-[13px] font-bold text-yellow-300 mt-2 hover:underline "
+          >
+            ← Back to Home
+          </Link>
+        </main>
+        <FooterNavbar />
+      </div>
+    );
   }
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -142,10 +152,11 @@ export default function ForumPage() {
 
         {/* Posts List */}
         {filteredAndSortedPosts.length === 0 ? (
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-12 text-center">
-            <p className="text-base font-bold text-white">
-              No discussions found.
-            </p>
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-950 p-12 text-center">
+            <div className="text-xl mb-2 flex justify-center items-center h-12 w-12 rounded-full bg-zinc-900 border border-zinc-800 text-yellow-300 font-bold ">
+              💡
+            </div>
+            <p className="text-base font-bold text-white">No Forums found</p>
             <p className="mt-1 text-sm text-zinc-500">
               Try adjusting your search keywords or start a new topic.
             </p>

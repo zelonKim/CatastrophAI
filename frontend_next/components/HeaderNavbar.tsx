@@ -66,7 +66,7 @@ export default function HeaderNavbar() {
         </Link>
 
         {/* Navigation Links */}
-        <nav className="hidden items-center gap-8 text-sm font-medium text-zinc-400 md:flex">
+        <nav className="hidden items-center gap-8 text-sm font-medium text-zinc-400 sm:flex">
           <Link href="/pacts" className="transition hover:text-yellow-300">
             Pacts
           </Link>

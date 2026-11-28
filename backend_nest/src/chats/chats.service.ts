@@ -17,7 +17,7 @@ export class ChatsService {
   async createChatRoom(userId: string, dto: CreateChatRoomDto) {
     return await this.prisma.chatRoom.create({
       data: {
-        name: dto.name,
+        title: dto.title,
         description: dto.description,
         hostId: userId,
         participants: {
@@ -46,8 +46,8 @@ export class ChatsService {
   ////////////////////////////////////////////////////////////////////////////////////////////
 
   // 전체 채팅방 목록 조회
-  async getAllChatRooms() {
-    return await this.prisma.chatRoom.findMany({
+  async getAllChatRooms(userId?: string) {
+    const rooms = await this.prisma.chatRoom.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
         host: {
@@ -57,12 +57,52 @@ export class ChatsService {
             avatarUrl: true,
           },
         },
-        _count: {
+        // 가장 최근 메시지 1개 가져오기
+        messages: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          include: {
+            sender: {
+              select: {
+                id: true,
+                nickname: true,
+                avatarUrl: true,
+              },
+            },
+          },
+        },
+        // 참여 중인 유저 목록 (조인 여부 및 인원수 확인용)
+        participants: {
           select: {
-            participants: true, // 참여 중인 인원 수
+            id: true,
           },
         },
       },
+    });
+
+    return rooms.map((room) => {
+      const lastMsg = room.messages[0];
+      const isJoined = userId
+        ? room.participants.some((p) => p.id === userId)
+        : false;
+
+      return {
+        id: room.id,
+        title: room.title,
+        description: room.description,
+        host: room.host,
+        participantsCount: room.participants.length,
+        lastMessage: lastMsg
+          ? {
+              sender: lastMsg.sender?.nickname || 'Unknown',
+              avatarUrl: lastMsg.sender?.avatarUrl,
+              text: lastMsg.content || '',
+              image: lastMsg.imageUrl || '',
+              time: lastMsg.createdAt,
+            }
+          : null,
+        isJoined,
+      };
     });
   }
 
@@ -137,7 +177,7 @@ export class ChatsService {
     return await this.prisma.chatRoom.update({
       where: { id: roomId },
       data: {
-        name: dto.name,
+        title: dto.title,
         description: dto.description,
       },
     });
@@ -196,32 +236,6 @@ export class ChatsService {
         roomId,
         senderId: userId,
       },
-      include: {
-        sender: {
-          select: {
-            id: true,
-            nickname: true,
-            avatarUrl: true,
-          },
-        },
-      },
-    });
-  }
-  ////////////////////////////////////////////////////////////////////////////////////////////
-
-  //  채팅 메시지 목록 조회
-  async getMessagesByRoomId(roomId: string) {
-    const chatRoom = await this.prisma.chatRoom.findUnique({
-      where: { id: roomId },
-    });
-
-    if (!chatRoom) {
-      throw new NotFoundException('Chat room not found.');
-    }
-
-    return await this.prisma.chatMessage.findMany({
-      where: { roomId },
-      orderBy: { createdAt: 'asc' },
       include: {
         sender: {
           select: {

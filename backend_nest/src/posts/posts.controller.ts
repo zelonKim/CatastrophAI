@@ -37,9 +37,13 @@ export class PostController {
   }
 
   // 게시글 단건 조회
+  @UseGuards(JwtAuthGuard)
   @Get(':id')
-  async getPostById(@Param('id') postId: string) {
-    return await this.postService.getPostById(postId);
+  async getPostById(
+    @GetUser('id') userId: string,
+    @Param('id') postId: string,
+  ) {
+    return await this.postService.getPostById(userId, postId);
   }
 
   // 게시글 수정
@@ -47,10 +51,16 @@ export class PostController {
   @Patch(':id')
   async updatePost(
     @GetUser('id') userId: string,
+    @GetUser('role') userRole: string,
     @Param('id') postId: string,
     @Body() dto: UpdatePostDto,
   ) {
-    const post = await this.postService.updatePost(userId, postId, dto);
+    const post = await this.postService.updatePost(
+      userId,
+      userRole,
+      postId,
+      dto,
+    );
     return {
       message: 'Post updated successfully.',
       post,
@@ -69,6 +79,15 @@ export class PostController {
     return {
       message: 'Post deleted successfully.',
     };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post(':id/upvote')
+  async toggleUpvote(
+    @GetUser('id') userId: string,
+    @Param('id') postId: string,
+  ) {
+    return await this.postService.toggleUpvote(userId, postId);
   }
 
   // 댓글 생성

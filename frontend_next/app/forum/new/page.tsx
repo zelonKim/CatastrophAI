@@ -86,7 +86,7 @@ export default function NewPostPage() {
           </p>
         </div>
 
-        <div className=" bg-zinc-950 px-4 py-12 text-white sm:px-6 lg:px-8 border border-yellow-300/40 rounded-xl">
+        <div className=" bg-zinc-900 px-4 py-12 text-white sm:px-6 lg:px-8 border border-yellow-300/40 rounded-xl">
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-8">
             {/* Title */}
@@ -100,7 +100,7 @@ export default function NewPostPage() {
                 placeholder="e.g., Implications of Unregulated Open-Source Frontier Models"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
               />
             </div>
 
@@ -115,7 +115,7 @@ export default function NewPostPage() {
                 placeholder="Detail your thoughts, arguments, or findings here..."
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-900 p-4 text-sm text-white focus:border-yellow-300 focus:outline-none leading-relaxed"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4 text-sm text-white focus:border-yellow-300 focus:outline-none leading-relaxed"
               />
             </div>
 
@@ -130,7 +130,7 @@ export default function NewPostPage() {
                 placeholder="https://"
                 value={externalUrl}
                 onChange={(e) => setExternalUrl(e.target.value)}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
               />
             </div>
 
@@ -146,7 +146,7 @@ export default function NewPostPage() {
                   accept="image/*"
                   onChange={handleImageUpload}
                   disabled={isUploading}
-                  className=" w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-sm text-zinc-300 file:mr-4 file:rounded-lg file:border-0 file:bg-yellow-300 file:cursor-pointer file:px-4 file:py-1.5 file:text-xs file:font-extrabold file:text-black hover:file:bg-yellow-400 focus:outline-none disabled:opacity-50 cursor-pointer"
+                  className=" w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-300 file:mr-4 file:rounded-lg file:border-0 file:bg-yellow-300 file:cursor-pointer file:px-4 file:py-1.5 file:text-xs file:font-extrabold file:text-black hover:file:bg-yellow-400 focus:outline-none disabled:opacity-50 cursor-pointer"
                 />
               </div>
               {isUploading && (
@@ -179,14 +179,14 @@ export default function NewPostPage() {
               <button
                 type="button"
                 onClick={() => router.back()}
-                className="rounded-xl border border-zinc-700 bg-zinc-900 px-6 py-3 text-xs font-bold text-zinc-300 transition hover:text-white cursor-pointer"
+                className="rounded-xl border border-zinc-700 bg-zinc-800 px-6 py-3 text-xs font-bold text-zinc-300 transition hover:border-red-500 hover:text-red-400 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-xl bg-yellow-300 px-8 py-3 text-xs font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-50 cursor-pointer"
+                className="rounded-xl bg-yellow-300 px-8 py-3 text-sm font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-50 cursor-pointer"
               >
                 {isPending ? "Publishing..." : "Publish"}
               </button>

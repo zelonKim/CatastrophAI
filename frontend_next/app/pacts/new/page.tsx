@@ -9,6 +9,7 @@ import { UserProfile } from "@/types/user/UserProfile";
 import { getMyProfile } from "@/api/user/getMyProfile";
 import { useCreatePactMutation } from "@/hooks/pact/useCreatePactMutation";
 import { CreatePactDto } from "@/types/pact/CreatePactDto";
+import FooterNavbar from "@/components/FooterNavbar";
 
 export default function NewPactPage() {
   const router = useRouter();
@@ -110,9 +111,12 @@ export default function NewPactPage() {
 
       <main className="mx-auto w-full max-w-3xl px-6 py-12 flex-grow ">
         {/* Page Header */}
-        <div className="mb-9 flex items-center justify-between  ">
+        <div className="mb-9 flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-white">
+            <span className="text-xs uppercase font-bold tracking-widest text-yellow-400">
+              Global Agreements
+            </span>
+            <h1 className="text-3xl font-black tracking-tight text-white mt-2">
               Draft a Global Pact
             </h1>
             <p className="text-sm text-zinc-400 mt-1">
@@ -125,7 +129,7 @@ export default function NewPactPage() {
         {/* Form Card */}
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-yellow-300/40 bg-zinc-950 p-8 shadow-2xl space-y-6"
+          className="rounded-2xl border border-yellow-300/40 bg-zinc-900 p-8 shadow-2xl space-y-6"
         >
           {/* Title Input */}
           <div>
@@ -143,7 +147,7 @@ export default function NewPactPage() {
               placeholder="e.g., Global Moratorium on Autonomous Lethal AI Systems"
               maxLength={100}
               required
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -162,7 +166,7 @@ export default function NewPactPage() {
               placeholder="e.g., Global Moratorium on Autonomous Lethal AI Systems"
               maxLength={100}
               required
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -181,7 +185,7 @@ export default function NewPactPage() {
               placeholder="Detail the core principles, arguments, and collective demands of this pact..."
               rows={8}
               required
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none resize-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-yellow-300 focus:outline-none resize-none"
             />
           </div>
           <div>
@@ -199,7 +203,7 @@ export default function NewPactPage() {
               placeholder="e.g., 10,000"
               required
               onChange={handleGoalChange}
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-yellow-300 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-yellow-300 focus:outline-none"
             />
           </div>
 
@@ -211,10 +215,10 @@ export default function NewPactPage() {
           )}
 
           {/* Submit Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-900">
+          <div className="flex items-center justify-end gap-3 border-t border-zinc-800 pt-6">
             <Link
               href="/pacts"
-              className="rounded-xl border border-zinc-700 px-5 py-3 text-sm font-bold text-zinc-400 transition hover:text-white hover:bg-red-500"
+              className="rounded-xl border border-zinc-700 px-5 py-3 text-sm font-bold text-zinc-400 transition  hover:border-red-500 hover:text-red-400"
             >
               Cancel
             </Link>
@@ -223,11 +227,12 @@ export default function NewPactPage() {
               disabled={createPactPending}
               className="cursor-pointer rounded-xl bg-yellow-300 px-6 py-3 text-sm font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-50"
             >
-              {createPactPending ? "Publishing Pact..." : "Publish Global Pact"}
+              {createPactPending ? "Publishing..." : "Publish"}
             </button>
           </div>
         </form>
       </main>
+      <FooterNavbar />
     </div>
   );
 }

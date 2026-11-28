@@ -1,11 +1,10 @@
-
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class CreateChatRoomDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(50, { message: 'Chat room name must be at most 50 characters.' })
-  name!: string;
+  title!: string;
 
   @IsString()
   @IsNotEmpty()

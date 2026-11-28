@@ -8,5 +8,5 @@ export interface CommentItem {
     avatarUrl?: string;
     email: string;
     country: string;
-  };
+  } | null;
 }

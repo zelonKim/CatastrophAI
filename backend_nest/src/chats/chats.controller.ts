@@ -35,8 +35,8 @@ export class ChatsController {
 
   // 전체 채팅방 목록 조회
   @Get('rooms')
-  async getAllChatRooms() {
-    return await this.chatService.getAllChatRooms();
+  async getAllChatRooms(@GetUser('id') userId?: string) {
+    return await this.chatService.getAllChatRooms(userId);
   }
 
   // 특정 채팅방 상세 조회
@@ -97,12 +97,6 @@ export class ChatsController {
       message: 'Message sent successfully.',
       chatMessage: message,
     };
-  }
-
-  // 채팅 메시지 목록 조회
-  @Get(':roomId/messages')
-  async getMessagesByRoomId(@Param('roomId') roomId: string) {
-    return await this.chatService.getMessagesByRoomId(roomId);
   }
 
   // 채팅 메시지 삭제

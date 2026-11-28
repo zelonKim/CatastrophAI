@@ -1,108 +1,72 @@
-// app/chats/page.tsx
 "use client";
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
-import { useRouter } from "next/navigation";
-
-interface ChatRoom {
-  id: string;
-  title: string;
-  description: string;
-  activeUsersCount: number;
-  lastMessage: {
-    sender: string;
-    text: string;
-    time: string;
-  };
-  isJoined?: boolean;
-}
-
-const MOCK_CHAT_ROOMS: ChatRoom[] = [
-  {
-    id: "room-001",
-    title: "Global Emergency Response & Verification",
-    description:
-      "Rapid-response channel for verifying breaking AI safety violations, deepfake scams, and critical infrastructure interference.",
-    activeUsersCount: 342,
-    lastMessage: {
-      sender: "AeroSafetyBerlin",
-      text: "Has anyone confirmed the source of the navigation override logs in Frankfurt?",
-      time: "2m ago",
-    },
-    isJoined: true,
-  },
-  {
-    id: "room-002",
-    title: "AI Moratorium Legislative Strategy",
-    description:
-      "Coordinating global lobbying efforts, town hall scheduling, and legal petitions for the upcoming mandatory safety audit acts.",
-    activeUsersCount: 189,
-    lastMessage: {
-      sender: "LexHumanis",
-      text: "Drafting the final clause on executive criminal liability now.",
-      time: "14m ago",
-    },
-    isJoined: false,
-  },
-  {
-    id: "room-003",
-    title: "Open-Source Local Defense Tactics",
-    description:
-      "Discussing local weight sandboxing, pipeline firewalls, and cryptographic provenance verification tools for indie devs.",
-    activeUsersCount: 256,
-    lastMessage: {
-      sender: "CodeGuardian",
-      text: "We pushed a new middleware patch to GitHub for testing.",
-      time: "45m ago",
-    },
-    isJoined: false,
-  },
-  {
-    id: "room-004",
-    title: "APAC Regional Action Network",
-    description:
-      "Regional communication channel for advocates and citizens across East Asia and Oceania.",
-    activeUsersCount: 98,
-    lastMessage: {
-      sender: "SeoulCitizen",
-      text: "주말 오프라인 모임 장소 공지 확인 부탁드립니다!",
-      time: "3h ago",
-    },
-    isJoined: true,
-  },
-];
+import { ChatRoom } from "@/types/chats/ChatRoom";
+import { useQuery } from "@tanstack/react-query";
+import { client } from "@/api/client";
+import { formatTime } from "@/utils/formatTime";
+import { Image } from "lucide-react";
 
 export default function ChatsPage() {
-  const router = useRouter();
-  const [rooms, setRooms] = useState<ChatRoom[]>(MOCK_CHAT_ROOMS);
   const [searchQuery, setSearchQuery] = useState<string>("");
 
+  const {
+    data: rooms,
+    isPending,
+    isError,
+  } = useQuery<ChatRoom[]>({
+    queryKey: ["chatRooms"],
+    queryFn: async () => {
+      const res = await client.get("/chats/rooms");
+      return res.data;
+    },
+  });
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
   const filteredRooms = useMemo(() => {
-    return rooms.filter(
+    return rooms?.filter(
       (room) =>
         room.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         room.description.toLowerCase().includes(searchQuery.toLowerCase()),
     );
   }, [rooms, searchQuery]);
 
-  const toggleJoinRoom = (roomId: string) => {
-    setRooms((prev) =>
-      prev.map((room) =>
-        room.id === roomId
-          ? {
-              ...room,
-              isJoined: !room.isJoined,
-              activeUsersCount: room.isJoined
-                ? room.activeUsersCount - 1
-                : room.activeUsersCount + 1,
-            }
-          : room,
-      ),
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  if (isPending) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#111111] text-white">
+        <HeaderNavbar />
+        <main className="flex flex-1 items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-800 border-t-yellow-300" />
+        </main>
+        <FooterNavbar />
+      </div>
     );
-  };
+  }
+
+  if (isError) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#111111] text-white">
+        <HeaderNavbar />
+        <main className="mx-auto flex flex-1 flex-col items-center justify-center px-6 text-center">
+          <h1 className="text-base  text-zinc-500">Fail to load Chat Room</h1>
+          <Link
+            href="/chats"
+            className="flex flex-row gap-2 text-[13px] font-bold text-yellow-300 mt-2 hover:underline "
+          >
+            ← Back to Chats
+          </Link>
+        </main>
+        <FooterNavbar />
+      </div>
+    );
+  }
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   return (
     <div className="min-h-screen bg-[#111111] text-white selection:bg-yellow-300 selection:text-black">
@@ -163,16 +127,21 @@ export default function ChatsPage() {
         </div>
 
         {/* Chat Rooms Grid */}
-        {filteredRooms.length === 0 ? (
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-12 text-center">
-            <p className="text-base font-bold text-white">No rooms found.</p>
+        {filteredRooms?.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-950 p-12 text-center">
+            <div className=" mb-2 flex justify-center items-center h-12 w-12 rounded-full bg-zinc-900 border border-zinc-800 text-yellow-300 font-bold text-lg">
+              💬
+            </div>
+            <p className="text-base font-bold text-white">
+              No Chat Rooms found
+            </p>
             <p className="mt-1 text-sm text-zinc-500">
               Try a different keyword or create a new room.
             </p>
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
-            {filteredRooms.map((room) => (
+            {filteredRooms?.map((room) => (
               <div
                 key={room.id}
                 className="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-950 p-7 transition hover:border-yellow-300/60"
@@ -182,7 +151,7 @@ export default function ChatsPage() {
                   <div className="flex items-center justify-between">
                     <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-black px-3 py-1 text-xs font-semibold text-zinc-300">
                       <span className="h-2 w-2 rounded-full bg-yellow-300" />
-                      <span>{room.activeUsersCount} online</span>
+                      <span>{room.participantsCount} online</span>
                     </div>
                     {room.isJoined && (
                       <span className="text-[11px] font-bold uppercase tracking-wider text-yellow-300">
@@ -204,48 +173,62 @@ export default function ChatsPage() {
                     {room.description}
                   </p>
 
-                  {/* Last Message Preview Box */}
-                  <div className="mt-5 rounded-xl border border-zinc-900 bg-black p-3.5 text-xs">
-                    <div className="mb-1 flex items-center justify-between text-zinc-500">
-                      <span className="font-bold text-zinc-300">
-                        {room.lastMessage.sender}
-                      </span>
-                      <span>{room.lastMessage.time}</span>
-                    </div>
-                    <p className="truncate text-zinc-400">
-                      {room.lastMessage.text}
-                    </p>
+                  <div className="mt-5 rounded-xl border border-zinc-800 bg-black p-3.5 text-[13px]">
+                    {room.lastMessage ? (
+                      <>
+                        <div className="mb-1 flex items-center justify-between text-zinc-500">
+                          <div className="flex flex-row gap-2 items-center">
+                            {room.lastMessage?.avatarUrl ? (
+                              <img
+                                src={room.lastMessage.avatarUrl}
+                                alt={room.lastMessage.sender || "U"}
+                                className="h-7 w-7 rounded-full object-cover border border-zinc-800"
+                              />
+                            ) : (
+                              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-800 text-xs font-bold text-yellow-400 border border-zinc-700">
+                                {room.lastMessage?.sender
+                                  ? room.lastMessage?.sender
+                                      .charAt(0)
+                                      .toUpperCase()
+                                  : "U"}
+                              </div>
+                            )}
+
+                            <span className="font-bold text-zinc-300">
+                              {room.lastMessage.sender}
+                            </span>
+                          </div>
+
+                          <span className="text-[11px]">
+                            {room.lastMessage?.time
+                              ? formatTime(room.lastMessage.time)
+                              : ""}
+                          </span>
+                        </div>
+                        <div className="flex flex-row gap-1 items-center ms-1">
+                          {room.lastMessage.image && (
+                            <p className="truncate text-zinc-400 ms-1">
+                              <Image size={15} />
+                            </p>
+                          )}
+                          <p className="truncate text-zinc-400 ms-1">
+                            {room.lastMessage.text}
+                          </p>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex h-[36px] items-center justify-center text-zinc-500 italic">
+                        No messages yet
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Action Buttons */}
-                <div className="mt-6 flex items-center justify-between border-t border-zinc-900 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (room.isJoined) {
-                        toggleJoinRoom(room.id);
-                      } else {
-                        toggleJoinRoom(room.id);
-                        router.push(`/chats/${room.id}`);
-                      }
-                    }}
-                    className={`rounded-lg px-4 py-2 text-xs font-bold transition ${
-                      room.isJoined
-                        ? "border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-red-500 hover:text-red-400"
-                        : "border border-zinc-800 bg-black text-white hover:border-yellow-300 hover:text-yellow-300"
-                    }`}
-                  >
-                    {room.isJoined ? "Leave Room" : "Join Room"}
-                  </button>
-
+                <div className="flex items-center justify-end border-t border-zinc-900 pt-3">
+                  {/* 우측: 입장 버튼 */}
                   <Link
                     href={`/chats/${room.id}`}
-                    className={`rounded-lg px-5 py-2.5 text-xs font-extrabold transition ${
-                      room.isJoined
-                        ? "bg-yellow-300 text-black hover:bg-yellow-400"
-                        : "pointer-events-none bg-zinc-900 text-zinc-600 opacity-50"
-                    }`}
+                    className="rounded-lg px-5 py-2.5 text-xs font-extrabold transition bg-yellow-300 text-black hover:bg-yellow-400"
                   >
                     Enter Chat →
                   </Link>

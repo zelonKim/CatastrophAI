@@ -1,53 +1,30 @@
-// app/forum/[id]/page.tsx
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
-import { client } from "@/api/client";
-
-interface CommentItem {
-  id: string;
-  content: string;
-  authorId: string;
-  author: {
-    id: string;
-    nickname: string;
-    avatarUrl: string | null;
-  } | null;
-  createdAt: string;
-}
-
-interface PostDetail {
-  id: string;
-  title: string;
-  content: string;
-  thumbnail: string | null;
-  externalUrl: string | null;
-  authorId: string;
-  author: {
-    id: string;
-    nickname: string;
-    avatarUrl: string | null;
-    country: string;
-  } | null;
-  comments: CommentItem[];
-  createdAt: string;
-}
+import { Trash2 } from "lucide-react";
+import { formatDateTime } from "@/utils/formatDateTime";
+import { PostDetail } from "@/types/forum/PostDetail";
+import { getPostDetail } from "@/api/forum/getPostDetail";
+import { useDeletePostMutation } from "@/hooks/forum/useDeletePostMutation";
+import { useCreateCommentMutation } from "@/hooks/forum/useCreateCommentMutation";
+import { useDeleteCommentMutation } from "@/hooks/forum/useDeleteCommentMutation";
+import { useUpvoteMutation } from "@/hooks/forum/useUpvoteMutation";
+import EditPostModal from "@/components/EditPostModal";
 
 export default function ForumDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const queryClient = useQueryClient();
+  const { id: postId } = useParams<{ id: string }>();
 
   const [commentInput, setCommentInput] = useState("");
-  const [isEditing, setIsEditing] = useState(false);
-  const [editTitle, setEditTitle] = useState("");
-  const [editContent, setEditContent] = useState("");
-  const [editExternalUrl, setEditExternalUrl] = useState("");
+  const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
+
+  const handleEditPost = () => {
+    setIsEditModalOpen(true);
+  };
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -56,99 +33,45 @@ export default function ForumDetailPage() {
     isPending,
     isError,
   } = useQuery<PostDetail>({
-    queryKey: ["post", id],
-    queryFn: async () => {
-      const res = await client.get(`/posts/${id}`);
-      return res.data;
-    },
-    enabled: !!id,
+    queryKey: ["post", postId],
+    queryFn: () => getPostDetail(postId),
+    enabled: !!postId,
   });
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  const updateMutation = useMutation({
-    mutationFn: async (payload: {
-      title: string;
-      content: string;
-      externalUrl?: string;
-    }) => {
-      const res = await client.patch(`/posts/${id}`, payload);
-      return res.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["post", id] });
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
-      setIsEditing(false);
-      alert("Post updated successfully.");
-    },
-    onError: (err: any) => {
-      alert(err.response?.data?.message || "Failed to update post.");
-    },
-  });
+  const { mutate: deletePostMutate } = useDeletePostMutation(postId);
 
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  const deleteMutation = useMutation({
-    mutationFn: async () => {
-      await client.delete(`/posts/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
-      alert("Post deleted successfully.");
-      router.push("/forum");
-    },
-    onError: (err: any) => {
-      alert(err.response?.data?.message || "Failed to delete post.");
-    },
-  });
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  const createCommentMutation = useMutation({
-    mutationFn: async (content: string) => {
-      const res = await client.post(`/posts/${id}/comment`, { content });
-      return res.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["post", id] });
-      setCommentInput("");
-    },
-    onError: (err: any) => {
-      alert(err.response?.data?.message || "Failed to add comment.");
-    },
-  });
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  const deleteCommentMutation = useMutation({
-    mutationFn: async (commentId: string) => {
-      await client.delete(`/posts/comment/${commentId}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["post", id] });
-    },
-    onError: (err: any) => {
-      alert(err.response?.data?.message || "Failed to delete comment.");
-    },
-  });
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  const handleUpdateSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editTitle.trim() || !editContent.trim()) return;
-    updateMutation.mutate({
-      title: editTitle.trim(),
-      content: editContent.trim(),
-      externalUrl: editExternalUrl.trim() || undefined,
-    });
+  const handleDeletePost = () => {
+    if (window.confirm("Are you sure you want to delete this comment?")) {
+      deletePostMutate();
+    }
   };
 
-  const handleCommentSubmit = (e: React.FormEvent) => {
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { mutate: createCommentMutate, isPending: createCommentPending } =
+    useCreateCommentMutation(postId, () => setCommentInput(""));
+
+  const handleCommentSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
     if (!commentInput.trim()) return;
-    createCommentMutation.mutate(commentInput.trim());
+    createCommentMutate(commentInput.trim());
   };
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { mutate: deleteCommentMutate } = useDeleteCommentMutation(postId);
+
+  const handleDeleteComment = (commentId: string) => {
+    if (window.confirm("Are you sure you want to delete this comment?")) {
+      deleteCommentMutate(commentId);
+    }
+  };
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { mutate: upvoteMutate } = useUpvoteMutation(postId);
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -191,7 +114,6 @@ export default function ForumDetailPage() {
       <HeaderNavbar />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
-        {/* Back Link & Management Actions */}
         <div className="mb-8 flex items-center justify-between">
           <Link
             href="/forum"
@@ -220,17 +142,14 @@ export default function ForumDetailPage() {
             <div className=" flex flex-row items-center justify-end gap-3">
               <button
                 type="button"
+                onClick={handleEditPost}
                 className="rounded-xl border border-blue-900/60 bg-blue-950/30 px-3 py-1 text-xs font-bold text-blue-400 transition hover:bg-blue-900/40 hover:text-blue-300 cursor-pointer"
               >
                 Edit
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  if (confirm("Are you sure you want to delete this post?")) {
-                    deleteMutation.mutate();
-                  }
-                }}
+                onClick={() => handleDeletePost()}
                 className=" rounded-xl border border-red-900/60 bg-red-950/30 px-3 py-1 text-xs font-bold text-red-400 transition hover:bg-red-900/40 hover:text-red-500 disabled:opacity-50 cursor-pointer"
               >
                 Delete
@@ -267,24 +186,25 @@ export default function ForumDetailPage() {
               </a>
             </div>
           )}
+
+          <div className="flex flex-row justify-end mt-6">
+            <button
+              type="button"
+              onClick={() => upvoteMutate()}
+              className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border px-4 py-2 text-[11px] font-bold transition ${
+                post.isUpvoteByMe
+                  ? "border-yellow-300 bg-yellow-300/15 text-yellow-300 hover:border-yellow-400 hover:bg-yellow-300/10 hover:text-yellow-400"
+                  : " border-zinc-800 bg-black text-zinc-400 hover:border-zinc-700 hover:bg-zinc-900 hover:text-zinc-200"
+              }`}
+            >
+              <span>upvote</span>
+              <span>▲</span>
+
+              <span>{post.upvoteCount}</span>
+            </button>
+          </div>
         </article>
-        <div className="flex flex-row justify-end m-3">
-          <button
-            type="button"
-            // onClick={() => handleCommentUpvote(cmt.id)}
 
-            className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border px-4 py-2 text-[11px] font-bold transition ${
-              !post
-                ? "border-yellow-300 bg-yellow-300/15 text-yellow-300 hover:border-yellow-400 hover:bg-yellow-300/10 hover:text-yellow-400"
-                : " border-zinc-800 bg-black text-zinc-400 hover:border-zinc-700 hover:bg-zinc-900 hover:text-zinc-200"
-            }`}
-          >
-            <span>upvote</span>
-            <span>▲</span>
-
-            <span>0</span>
-          </button>
-        </div>
         {/* Comments Section */}
         <section className="mt-6">
           <h2 className="mb-6 text-lg font-extrabold text-white">
@@ -298,34 +218,57 @@ export default function ForumDetailPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {post.comments.map((comment) => (
+              {post.comments.map((cmt) => (
                 <div
-                  key={comment.id}
-                  className="rounded-xl border border-zinc-800 bg-zinc-950 p-5"
+                  key={cmt.id}
+                  className="group relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950/60 px-6 py-4 backdrop-blur-sm transition-all duration-300 hover:border-yellow-300/40 hover:bg-zinc-950"
                 >
-                  <div className="mb-2 flex items-center justify-between text-xs">
-                    <span className="font-bold text-white">
-                      {comment.author?.nickname || "Anonymous"}
-                    </span>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteComment(cmt.id)}
+                    className="scale-80 absolute right-2 top-1 rounded-lg p-1.5 text-zinc-500 transition hover:bg-red-950/40 hover:text-red-400 cursor-pointer"
+                    title="Delete comment"
+                    aria-label="Delete comment"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                  {/* 상단 프로필, 작성일 및 삭제 버튼 영역 */}
+                  <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <span className="text-zinc-600">
-                        {new Date(comment.createdAt).toLocaleDateString()}
+                      {cmt.author?.avatarUrl ? (
+                        <img
+                          src={cmt.author.avatarUrl}
+                          alt={cmt.author.nickname}
+                          className="h-8 w-8 rounded-full object-cover border border-zinc-800"
+                        />
+                      ) : (
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow-300/10 border border-yellow-300/30 text-xs font-black text-yellow-300">
+                          {cmt.author?.nickname?.charAt(0).toUpperCase() || "A"}
+                        </div>
+                      )}
+
+                      <div className="flex flex-col">
+                        <span className="font-bold text-white text-[15px] tracking-tight">
+                          {cmt.author?.nickname || "Anonymous"}
+                        </span>
+                        <span className="text-[12px] font-medium text-zinc-500">
+                          {cmt.author?.email}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 우측 상단 날짜 및 삭제 버튼 그룹 */}
+                    <div className="flex items-center gap-3 mr-5">
+                      <span className="text-[12px] text-zinc-500">
+                        {formatDateTime(cmt.createdAt)}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (confirm("Delete this comment?")) {
-                            deleteCommentMutation.mutate(comment.id);
-                          }
-                        }}
-                        className="text-red-400 hover:text-red-300 font-bold cursor-pointer"
-                      >
-                        Delete
-                      </button>
                     </div>
                   </div>
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-zinc-300">
-                    {comment.content}
+
+                  <div className="my-3 h-[1px] w-full bg-zinc-900/80" />
+
+                  <p className="text-sm leading-relaxed text-zinc-300 pl-1">
+                    {cmt.content}
                   </p>
                 </div>
               ))}
@@ -343,12 +286,10 @@ export default function ForumDetailPage() {
             <div className="mt-3 flex justify-end">
               <button
                 type="submit"
-                disabled={
-                  createCommentMutation.isPending || !commentInput.trim()
-                }
+                disabled={createCommentPending || !commentInput.trim()}
                 className="rounded-lg bg-yellow-300 px-6 py-2.5 text-xs font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-40 cursor-pointer"
               >
-                {createCommentMutation.isPending ? "Commenting..." : "Comment"}
+                {createCommentPending ? "Commenting..." : "Comment"}
               </button>
             </div>
           </form>
@@ -356,6 +297,14 @@ export default function ForumDetailPage() {
       </main>
 
       <FooterNavbar />
+
+      {post && (
+        <EditPostModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          post={post}
+        />
+      )}
     </div>
   );
 }
