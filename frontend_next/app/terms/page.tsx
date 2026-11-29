@@ -38,12 +38,12 @@ export default function TermsPage() {
         </div>
 
         {/* Terms Content Body */}
-        <div className="mt-12 space-y-10 text-sm leading-relaxed text-zinc-300">
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-            <h2 className="text-lg font-extrabold text-white">
+        <div className="mt-12 space-y-6 text-sm leading-relaxed text-zinc-200">
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
+            <h2 className="text-lg font-extrabold text-yellow-400">
               1. Acceptance of Terms
             </h2>
-            <p className="mt-3 text-zinc-400">
+            <p className="mt-3 text-zinc-200">
               By accessing or using CatastrophAI (&quot;the Platform&quot;), you
               agree to be bound by these Terms of Service and all applicable
               international laws and regulations. If you do not agree with any
@@ -52,11 +52,11 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-            <h2 className="text-lg font-extrabold text-white">
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
+            <h2 className="text-lg font-extrabold text-yellow-400">
               2. Purpose and Scope
             </h2>
-            <p className="mt-3 text-zinc-400">
+            <p className="mt-3 text-zinc-200">
               CatastrophAI is a global civic community platform dedicated to
               tracking AI safety violations, proposing binding moratorium pacts,
               and facilitating open discussions regarding artificial
@@ -65,11 +65,11 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-            <h2 className="text-lg font-extrabold text-white">
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
+            <h2 className="text-lg font-extrabold text-yellow-400">
               3. User Conduct and Integrity
             </h2>
-            <p className="mt-3 text-zinc-400">
+            <p className="mt-3 text-zinc-200">
               Users agree to submit truthful, verifiable evidence regarding AI
               incidents and maintain respectful discourse across forums and live
               action rooms. Prohibited activities include:
@@ -90,11 +90,11 @@ export default function TermsPage() {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-            <h2 className="text-lg font-extrabold text-white">
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
+            <h2 className="text-lg font-extrabold text-yellow-400">
               4. Disclaimer of Liability
             </h2>
-            <p className="mt-3 text-zinc-400">
+            <p className="mt-3 text-zinc-200">
               The platform and its contents are provided on an &quot;as-is&quot;
               and &quot;as-available&quot; basis. CatastrophAI does not
               guarantee absolute accuracy of user-submitted incident reports or
@@ -104,11 +104,11 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-            <h2 className="text-lg font-extrabold text-white">
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
+            <h2 className="text-lg font-extrabold text-yellow-400">
               5. Modifications to Terms
             </h2>
-            <p className="mt-3 text-zinc-400">
+            <p className="mt-3 text-zinc-200">
               We reserve the right to modify these terms at any time. Continued
               use of CatastrophAI following any adjustments constitutes
               acceptance of the updated terms.

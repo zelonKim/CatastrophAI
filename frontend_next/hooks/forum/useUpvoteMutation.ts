@@ -37,6 +37,7 @@ export const useUpvoteMutation = (postId: string) => {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["post", postId] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["myProfileDetail"] });
     },
   });
 };

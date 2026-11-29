@@ -27,9 +27,6 @@ export default function FooterNavbar() {
             <Link href="/privacy" className="transition hover:text-zinc-300">
               Privacy
             </Link>
-            <Link href="/donate" className="transition hover:text-zinc-300">
-              Donate
-            </Link>
           </div>
           <span className="text-xs text-zinc-600">
             © {currentYear} CatastrophAI. All rights reserved.

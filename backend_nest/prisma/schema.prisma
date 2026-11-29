@@ -37,9 +37,8 @@ model User {
   incidents        Incident[]
   incidentComments IncidentComment[]
 
-  chatRoomHost         ChatRoom[]    @relation("ChatRoomHost")
-  chatMessages         ChatMessage[]
-  chatRoomParticipants ChatRoom[]    @relation("ChatRoomParticipants")
+  chatRoomHost ChatRoom[]    @relation("ChatRoomHost")
+  chatMessages ChatMessage[]
 
   reportsReceived  Report[] @relation("ReportTarget") // 내가 받은 신고들
   reportsSubmitted Report[] @relation("Reporter") // 내가 남긴 신고들
@@ -170,14 +169,13 @@ model IncidentComment {
 
 // 5. 실시간 단체 대화방 
 model ChatRoom {
-  id           String        @id @default(uuid())
-  title        String
-  description  String
-  messages     ChatMessage[]
-  createdAt    DateTime      @default(now())
-  hostId       String?
-  host         User?         @relation("ChatRoomHost", fields: [hostId], references: [id], onDelete: SetNull)
-  participants User[]        @relation("ChatRoomParticipants")
+  id          String        @id @default(uuid())
+  title       String
+  description String
+  messages    ChatMessage[]
+  createdAt   DateTime      @default(now())
+  hostId      String?
+  host        User?         @relation("ChatRoomHost", fields: [hostId], references: [id], onDelete: SetNull)
 }
 
 model ChatMessage {

@@ -8,7 +8,7 @@ import { client } from "@/api/client";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
 import { AxiosError } from "axios";
-import { Image, MessageCircle, MessageCircleMore, Trash2 } from "lucide-react";
+import { Image, MessageCircleMore, Send, Trash2 } from "lucide-react";
 import { ChatRoomDetail } from "@/types/chats/ChatRoomDetail";
 import { formatTime } from "@/utils/formatTime";
 import { getMyProfile } from "@/api/user/getMyProfile";
@@ -17,120 +17,28 @@ import EditChatRoomModal from "@/components/EditChatRoomModal";
 import { getChatRoomDetail } from "@/api/chats/getChatRoomDetail";
 import { useDeleteChatRoomMutation } from "@/hooks/chats/useDeleteChatRoomMutation";
 import { uploadImage } from "@/api/common/uploadImage";
+import { io } from "socket.io-client";
+import { ChatMessage } from "@/types/chats/ChatMessage";
+import { useSendMessageMutation } from "@/hooks/chats/useSendMessageMutation";
+import { SendMessageDto } from "@/types/chats/SendMessageDto";
+import { useDeleteMessageMutation } from "@/hooks/chats/useDeleteMessageMutation";
 
 export default function ChatRoomDetailPage() {
   const { id: roomId } = useParams<{ id: string }>();
-
   const queryClient = useQueryClient();
 
   const [inputMessage, setInputMessage] = useState<string>("");
   const [imageUrl, setImageUrl] = useState<string>("");
   const [isUploading, setIsUploading] = useState(false);
   const [showImageInput, setShowImageInput] = useState<boolean>(false);
-
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
+  const [participantsCount, setParticipantsCount] = useState<number>(0);
+  const [hasScrolledInitial, setHasScrolledInitial] = useState(false);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  const { data: myProfile } = useQuery<UserProfile>({
-    queryKey: ["myProfile"],
-    queryFn: getMyProfile,
-    retry: false,
-  });
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  const {
-    data: room,
-    isPending,
-    isError,
-  } = useQuery<ChatRoomDetail>({
-    queryKey: ["chatRoom", roomId],
-    queryFn: () => getChatRoomDetail(roomId),
-    refetchInterval: 3000,
-  });
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [room?.messages]);
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  const { mutate: deleteRoomMutate } = useDeleteChatRoomMutation(roomId);
-
-  const handleDeleteRoom = () => {
-    if (window.confirm("Are you sure you want to delete this chat room?")) {
-      deleteRoomMutate();
-    }
-  };
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  //  채팅 메시지 생성 뮤테이션
-  const { mutate: sendMessageMutate, isPending: isSending } = useMutation({
-    mutationFn: async (data: { content?: string; imageUrl?: string }) => {
-      const res = await client.post(`/chats/${roomId}/message`, data);
-      return res.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["chatRoom", roomId] });
-      queryClient.invalidateQueries({ queryKey: ["chatRooms"] });
-
-      setInputMessage("");
-      setImageUrl("");
-      setShowImageInput(false);
-    },
-    onError: (err: AxiosError<{ message?: string }>) => {
-      alert(err.response?.data?.message || "Failed to send message.");
-    },
-  });
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  const handleSendMessage = (e: React.SubmitEvent) => {
-    e.preventDefault();
-    if (!inputMessage.trim() && !imageUrl.trim()) return;
-
-    sendMessageMutate({
-      content: inputMessage.trim() || undefined,
-      imageUrl: imageUrl.trim() || undefined,
-    });
-  };
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  //  채팅 메시지 삭제 뮤테이션
-  const { mutate: deleteMessageMutate } = useMutation({
-    mutationFn: async (messageId: string) => {
-      await client.delete(`/chats/message/${messageId}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["chatRoom", roomId] });
-      queryClient.invalidateQueries({ queryKey: ["chatRooms"] });
-    },
-    onError: (err: AxiosError<{ message?: string }>) => {
-      alert(err.response?.data?.message || "Failed to delete message.");
-    },
-  });
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  const handleDeleteMessage = (messageId: string) => {
-    if (window.confirm("Are you sure you want to delete this message?")) {
-      deleteMessageMutate(messageId);
-    }
-  };
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   const handleFileButtonClick = () => {
     fileInputRef.current?.click();
@@ -149,6 +57,159 @@ export default function ChatRoomDetailPage() {
       alert("Failed to upload image. Please try again.");
     } finally {
       setIsUploading(false);
+    }
+  };
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { data: myProfile } = useQuery<UserProfile>({
+    queryKey: ["myProfile"],
+    queryFn: getMyProfile,
+    retry: false,
+  });
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  useEffect(() => {
+    const socket = io(process.env.NEXT_PUBLIC_API_URL);
+
+    //  채팅방 입장 시 이벤트 전송
+    socket.emit("join_room", { roomId });
+
+    socket.on("room_users_count", ({ count }: { count: number }) => {
+      setParticipantsCount(count);
+    });
+
+    socket.on("new_message", (newMessage: ChatMessage) => {
+      queryClient.setQueryData<ChatRoomDetail>(
+        ["chatRoom", roomId],
+        (oldData) => {
+          if (!oldData) return oldData;
+
+          if (oldData.messages.some((m) => m.id === newMessage.id)) {
+            return oldData;
+          }
+
+          if (newMessage.senderId === myProfile?.id) {
+            const tempIndex = oldData.messages.findIndex((m) =>
+              m.id.startsWith("temp-"),
+            );
+
+            if (tempIndex !== -1) {
+              const updatedMessages = [...oldData.messages];
+              updatedMessages[tempIndex] = newMessage;
+              return {
+                ...oldData,
+                messages: updatedMessages,
+              };
+            }
+          }
+
+          return {
+            ...oldData,
+            messages: [...oldData.messages, newMessage],
+          };
+        },
+      );
+    });
+
+    socket.on("delete_message", ({ messageId }: { messageId: string }) => {
+      queryClient.setQueryData(
+        ["chatRoom", roomId],
+        (oldData: ChatRoomDetail | undefined) => {
+          if (!oldData) return oldData;
+          return {
+            ...oldData,
+            messages: oldData.messages.filter(
+              (msg: ChatMessage) => msg.id !== messageId,
+            ),
+          };
+        },
+      );
+    });
+
+    // 채팅방 퇴장시 이벤트 전송
+    return () => {
+      socket.emit("leave_room", { roomId });
+      socket.disconnect();
+    };
+  }, [roomId, queryClient, myProfile?.id]);
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const {
+    data: room,
+    isPending,
+    isError,
+  } = useQuery<ChatRoomDetail>({
+    queryKey: ["chatRoom", roomId],
+    queryFn: () => getChatRoomDetail(roomId),
+    refetchInterval: 3000,
+  });
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const messageCount = room?.messages?.length ?? 0;
+
+  const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
+    messagesEndRef.current?.scrollIntoView({ behavior });
+  };
+
+  useEffect(() => {
+    if (messageCount > 0 && !hasScrolledInitial) {
+      scrollToBottom("auto");
+      setHasScrolledInitial(true);
+    }
+  }, [messageCount, hasScrolledInitial]);
+
+  useEffect(() => {
+    if (hasScrolledInitial && messageCount > 0) {
+      scrollToBottom("smooth");
+    }
+  }, [messageCount, hasScrolledInitial]);
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { mutate: deleteRoomMutate } = useDeleteChatRoomMutation(roomId);
+
+  const handleDeleteRoom = () => {
+    if (window.confirm("Are you sure you want to delete this chat room?")) {
+      deleteRoomMutate();
+    }
+  };
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { mutate: sendMessageMutate, isPending: sendMessagePending } =
+    useSendMessageMutation({
+      roomId,
+      myProfile,
+    });
+
+  const handleSendMessage = (e: React.SubmitEvent) => {
+    e.preventDefault();
+
+    if (!inputMessage.trim() && !imageUrl.trim()) return;
+
+    const sendMessagePayload: SendMessageDto = {
+      content: inputMessage.trim() || undefined,
+      imageUrl: imageUrl.trim() || undefined,
+    };
+
+    sendMessageMutate(sendMessagePayload);
+
+    setInputMessage("");
+    setImageUrl("");
+  };
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { mutate: deleteMessageMutate } = useDeleteMessageMutation({
+    roomId,
+  });
+
+  const handleDeleteMessage = (messageId: string) => {
+    if (window.confirm("Are you sure you want to delete this message?")) {
+      deleteMessageMutate(messageId);
     }
   };
 
@@ -203,15 +264,15 @@ export default function ChatRoomDetailPage() {
               ← Back to Chat Rooms
             </Link>
             <h1 className="flex flex-row  gap-2 items-center mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
-              <MessageCircleMore /> {room.title}
+              <MessageCircleMore className="text-yellow-300" /> {room.title}
             </h1>
             <p className="mt-1 text-base text-zinc-400">{room.description}</p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-zinc-300">
-              <span className="h-2 w-2 rounded-full bg-yellow-300 animate-pulse" />
-              <span>{room.participants?.length || 0} online</span>
+          <div className="flex shrink-0 items-center gap-3 justify-end">
+            <div className="inline-flex items-center gap-2 rounded-full border border-yellow-300/40 bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-yellow-400">
+              <span className="h-2 w-2 rounded-full bg-yellow-300  animate-pulse" />
+              <span>{participantsCount || 0} online</span>
             </div>
           </div>
         </div>
@@ -234,8 +295,8 @@ export default function ChatRoomDetailPage() {
         )}
 
         {/* Chat Feed Container */}
-        <div className="flex flex-1 flex-col rounded-2xl border border-zinc-800 bg-zinc-950 p-6">
-          <div className="flex-1 overflow-y-auto space-y-4 pr-2 max-h-[550px] min-h-[500px]">
+        <div className="flex flex-1 flex-col rounded-2xl border border-yellow-300/40 bg-zinc-900 p-6">
+          <div className="flex-1 overflow-y-auto space-y-4 pr-2 max-h-[550px] min-h-[500px] scrollbar-none">
             {room.messages?.length === 0 ? (
               <div className="flex flex-col h-full items-center justify-center text-zinc-600 text-[13px] italic pt-55">
                 <span>No messages yet.</span>{" "}
@@ -248,7 +309,7 @@ export default function ChatRoomDetailPage() {
                 return (
                   <div
                     key={msg.id}
-                    className={`flex flex-col group ${
+                    className={`flex flex-col group  ${
                       isMyMsg ? "items-end" : "items-start"
                     }`}
                   >
@@ -302,7 +363,6 @@ export default function ChatRoomDetailPage() {
                         </div>
                       )}
 
-                      {/* 2. 텍스트 말풍선 영역 (말풍선이 존재하면 항상 말풍선 바로 옆에 삭제 버튼 표시) */}
                       {msg.content && (
                         <div
                           className={`flex items-end gap-1.5 ${
@@ -310,10 +370,10 @@ export default function ChatRoomDetailPage() {
                           }`}
                         >
                           <div
-                            className={`max-w-lg rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                            className={`max-w-lg rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                               isMyMsg
-                                ? "bg-yellow-300 text-black font-medium rounded-br-none"
-                                : "border border-zinc-800 bg-zinc-900 text-zinc-200 rounded-bl-none"
+                                ? "bg-yellow-300 text-black font-medium rounded-br-none max-w-sm"
+                                : "border border-zinc-700 bg-zinc-800 text-zinc-200 rounded-bl-none  max-w-sm"
                             }`}
                           >
                             <p>{msg.content}</p>
@@ -331,7 +391,7 @@ export default function ChatRoomDetailPage() {
                         </div>
                       )}
                     </div>
-                    <div className="flex items-end text-[11px] text-zinc-500 mt-1">
+                    <div className="flex items-end text-[10px] text-zinc-500 mt-1">
                       {formatTime(msg.createdAt)}
                     </div>
                   </div>
@@ -380,7 +440,7 @@ export default function ChatRoomDetailPage() {
               <button
                 type="button"
                 onClick={handleFileButtonClick}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer hover:border-yellow-300 hover:bg-yellow-300/10 hover:text-yellow-300 border-zinc-800 bg-black text-zinc-400  hover:text-white"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer hover:border-yellow-300 hover:bg-yellow-300/10 hover:text-yellow-300 border-zinc-700 bg-black text-zinc-400  hover:text-white"
                 title="Upload Image"
               >
                 <Image size={18} />
@@ -390,7 +450,7 @@ export default function ChatRoomDetailPage() {
                   <p className="mt-3 text-xs text-yellow-400">
                     Uploading image...
                   </p>
-                  <div className="ms-8 h-8 w-8 animate-spin rounded-full border-4 border-zinc-800 border-t-yellow-300" />
+                  <div className="ms-8 h-8 w-8 animate-spin rounded-full border-4 border-zinc-700 border-t-yellow-300" />
                 </div>
               )}
               {imageUrl && !isUploading && (
@@ -398,7 +458,7 @@ export default function ChatRoomDetailPage() {
                   <img
                     src={imageUrl}
                     alt="Thumbnail preview"
-                    className="h-24 w-24 rounded-lg border border-zinc-800 object-contain"
+                    className="h-24 w-24 rounded-lg border border-zinc-700 object-contain"
                   />
                 </div>
               )}
@@ -408,16 +468,17 @@ export default function ChatRoomDetailPage() {
                 placeholder="Type your message to the room..."
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
-                className="flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-yellow-300 focus:outline-none"
+                className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-yellow-300  hover:border-yellow-300 hover:bg-zinc-800 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={
-                  isSending || (!inputMessage.trim() && !imageUrl.trim())
+                  sendMessagePending ||
+                  (!inputMessage.trim() && !imageUrl.trim())
                 }
                 className="shrink-0 rounded-xl bg-yellow-300 px-6 py-3 text-sm font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-40 cursor-pointer"
               >
-                {isSending ? "Sending..." : "Send"}
+                <Send size={18} className="text-zinc-600" />
               </button>
             </div>
           </form>

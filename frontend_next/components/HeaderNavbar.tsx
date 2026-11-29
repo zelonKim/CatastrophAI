@@ -66,7 +66,7 @@ export default function HeaderNavbar() {
         </Link>
 
         {/* Navigation Links */}
-        <nav className="hidden items-center gap-8 text-sm font-medium text-zinc-400 sm:flex">
+        <nav className="hidden items-center gap-8 text-sm font-semibold text-zinc-400 sm:flex">
           <Link href="/pacts" className="transition hover:text-yellow-300">
             Pacts
           </Link>
@@ -88,12 +88,20 @@ export default function HeaderNavbar() {
             <div className="relative">
               <button
                 onClick={() => setIsDropdownOpen((prev) => !prev)}
-                className="cursor-pointer flex items-center gap-2.5 rounded-full border-2 border-zinc-900 bg-zinc-900 px-4 py-2 transition hover:border-yellow-500 "
+                className="cursor-pointer flex items-center gap-2.5 rounded-full border-2 border-zinc-900 bg-zinc-900 px-2 py-1.5 transition hover:border-yellow-500 "
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-yellow-300 text-xs font-black text-black">
-                  {myProfile.nickname.charAt(0).toUpperCase()}
-                </div>
-                <span className="text-xs font-bold text-zinc-200">
+                {myProfile?.avatarUrl ? (
+                  <img
+                    src={myProfile.avatarUrl}
+                    alt={myProfile.nickname}
+                    className="h-10 w-10 rounded-full object-cover border border-zinc-800"
+                  />
+                ) : (
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow-300 text-md font-semibold text-black shadow-inner">
+                    {myProfile.nickname.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <span className="text-[13px] font-bold text-zinc-200">
                   {myProfile.nickname}
                 </span>
               </button>

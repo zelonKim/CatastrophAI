@@ -1,132 +1,73 @@
-// app/myprofile/page.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { client } from "@/api/client";
-import { getAccessToken, removeAccessToken } from "@/api/token";
-import HeaderNavbar from "@/components/HeaderNavbar"; // 기존 네비게이션바 임포트
+import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
-
-interface UserProfileDetail {
-  id: string;
-  email: string;
-  nickname: string;
-  bio?: string;
-  createdAt?: string;
-  avatarUrl?: string;
-  country: string;
-  posts?: { id: string; title: string; createdAt: string }[];
-  incidents?: {
-    id: string;
-    title: string;
-    status: string;
-    createdAt: string;
-  }[];
-  chatRoomParticipants?: { id: string; title: string; createdAt: string }[];
-}
+import { getMyProfileDetail } from "@/api/user/getMyProfileDetail";
+import { UserProfileDetail } from "@/types/user/UserProfileDetail";
+import { MessageCircleMore } from "lucide-react";
+import EditProfileModal from "@/components/EditProfileModal";
 
 export default function MyProfilePage() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const [hasToken, setHasToken] = useState<boolean | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [nickname, setNickname] = useState("");
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
   const [activeTab, setActiveTab] = useState<"posts" | "incidents" | "chats">(
     "posts",
   );
+  //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // 1. 토큰 존재 여부 확인
-  useEffect(() => {
-    getAccessToken().then((token) => {
-      if (!token) {
-        router.replace("/login");
-      } else {
-        setHasToken(true);
-      }
-    });
-  }, [router]);
-
-  // 2. 유저 정보 및 관계 데이터 조회 (Prisma relation 포함)
   const {
-    data: profile,
-    isLoading,
+    data: myProfile,
+    isPending,
     isError,
   } = useQuery<UserProfileDetail>({
-    queryKey: ["myProfile"],
-    queryFn: async () => {
-      const response = await client.get("/users/me");
-      return response.data;
-    },
-    enabled: hasToken === true,
-    retry: false,
+    queryKey: ["myProfileDetail"],
+    queryFn: getMyProfileDetail,
   });
 
-  useEffect(() => {
-    if (profile?.nickname) {
-      setNickname(profile.nickname);
-    }
-  }, [profile]);
+  //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  useEffect(() => {
-    if (hasToken === true && !isLoading && (isError || !profile)) {
-      removeAccessToken().then(() => {
-        router.replace("/login");
-      });
-    }
-  }, [hasToken, isLoading, isError, profile, router]);
-
-  // 3. 프로필 수정 뮤테이션
-  const updateProfileMutation = useMutation({
-    mutationFn: async (newNickname: string) => {
-      const response = await client.patch("/users/me", {
-        nickname: newNickname,
-      });
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["myProfile"] });
-      setSuccessMessage("Profile updated successfully.");
-      setIsEditing(false);
-      setErrorMessage(null);
-    },
-    onError: (err: any) => {
-      setErrorMessage(
-        err.response?.data?.message || "Failed to update profile.",
-      );
-      setSuccessMessage(null);
-    },
-  });
-
-  const handleUpdateSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!nickname.trim()) {
-      setErrorMessage("Nickname cannot be empty.");
-      return;
-    }
-    updateProfileMutation.mutate(nickname.trim());
-  };
-
-  if (hasToken === null || isLoading) {
+  if (isPending) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-black text-white">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-yellow-300 border-t-transparent" />
+      <div className="flex min-h-screen flex-col bg-[#111111] text-white">
+        <HeaderNavbar />
+        <main className="flex flex-1 items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-800 border-t-yellow-300" />
+        </main>
+        <FooterNavbar />
       </div>
     );
   }
 
+  if (isError) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#111111] text-white">
+        <HeaderNavbar />
+        <main className="mx-auto flex flex-1 flex-col items-center justify-center px-6 text-center">
+          <h1 className="text-base  text-zinc-500">Fail to load My Page</h1>
+          <Link
+            href="/"
+            className="flex flex-row gap-2 text-[13px] font-bold text-yellow-300 mt-2 hover:underline "
+          >
+            ← Back to Home
+          </Link>
+        </main>
+        <FooterNavbar />
+      </div>
+    );
+  }
+  //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
   return (
     <div className="min-h-screen bg-[#111111] text-white flex flex-col justify-between selection:bg-yellow-300 selection:text-black">
-      {/* 상단 헤더 컴포넌트 장착 */}
       <HeaderNavbar />
 
-      <main className="mx-auto w-full max-w-4xl px-6 py-12 flex-grow">
+      <main className="mx-auto w-full max-w-4xl px-6 pt-10 flex-grow">
         {/* Header Title */}
-        <div className="mb-8 flex items-center justify-between border-b border-zinc-900 pb-6">
+        <div className="mb-6 flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white">
               My Profile
@@ -137,46 +78,39 @@ export default function MyProfilePage() {
           </div>
         </div>
 
-        {/* Feedback Messages */}
-        {successMessage && (
-          <div className="mb-6 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-xs font-semibold text-emerald-400">
-            {successMessage}
-          </div>
-        )}
-        {errorMessage && (
-          <div className="mb-6 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-xs font-semibold text-red-400">
-            {errorMessage}
-          </div>
-        )}
-
         {/* Profile Card */}
         <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 shadow-2xl mb-10 space-y-6">
           {/* Top: Avatar, Name, Bio & Edit Button */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b border-zinc-900">
             <div className="flex items-start gap-4">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-yellow-300 text-xl font-black text-black shadow-inner">
-                {profile?.nickname
-                  ? profile.nickname.charAt(0).toUpperCase()
-                  : "U"}
-              </div>
+              {myProfile?.avatarUrl ? (
+                <img
+                  src={myProfile.avatarUrl}
+                  alt={myProfile.nickname}
+                  className="h-16 w-16 rounded-full object-cover border border-zinc-800"
+                />
+              ) : (
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-yellow-300 text-2xl font-black text-black shadow-inner">
+                  {myProfile.nickname.charAt(0).toUpperCase()}
+                </div>
+              )}
+
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h2 className="text-2xl font-black text-white">
-                    {profile?.nickname}
+                    {myProfile?.nickname}
                   </h2>
-                  {profile?.country && (
+                  {myProfile?.country && (
                     <span className="rounded bg-zinc-900 border border-zinc-800 px-2 py-0.5 text-[10px] font-bold text-zinc-300">
-                      🌍 {profile.country}
+                      🌍 {myProfile.country}
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-zinc-400">{profile?.email}</p>
+                <p className="text-sm text-zinc-400">{myProfile?.email}</p>
 
                 <div className="flex items-center gap-2 pt-2">
-                  {/* Bio (자기소개) */}
                   <p className="text-sm text-zinc-300 pt-1 italic">
-                    {profile?.bio ||
-                      "No bio provided yet. Add a short introduction about yourself!"}
+                    {myProfile?.bio || "No bio written yet."}
                   </p>
                 </div>
               </div>
@@ -186,15 +120,14 @@ export default function MyProfilePage() {
               onClick={() => setIsEditing(!isEditing)}
               className="cursor-pointer shrink-0 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-bold text-zinc-300 transition hover:border-zinc-700 hover:text-white"
             >
-              {isEditing ? "Cancel Edit" : "Edit Profile"}
+              Edit Profile
             </button>
           </div>
 
-          {/* Activity Stats Grid (활동 요약 통계 카드) */}
           <div className="grid grid-cols-3 gap-4 pt-2">
             <div className="rounded-xl border border-zinc-900 bg-zinc-900/50 p-4 text-center">
               <span className="block text-2xl font-black text-yellow-300">
-                {profile?.posts?.length || 0}
+                {myProfile?.posts?.length || 0}
               </span>
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
                 Posts
@@ -202,7 +135,7 @@ export default function MyProfilePage() {
             </div>
             <div className="rounded-xl border border-zinc-900 bg-zinc-900/50 p-4 text-center">
               <span className="block text-2xl font-black text-yellow-300">
-                {profile?.incidents?.length || 0}
+                {myProfile?.incidents?.length || 0}
               </span>
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
                 Incidents
@@ -210,57 +143,18 @@ export default function MyProfilePage() {
             </div>
             <div className="rounded-xl border border-zinc-900 bg-zinc-900/50 p-4 text-center">
               <span className="block text-2xl font-black text-yellow-300">
-                {profile?.chatRoomParticipants?.length || 0}
+                {myProfile?.chatRoomHost?.length || 0}
               </span>
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
                 Chats
               </span>
             </div>
           </div>
-
-          {/* Edit Form (수정 모드 활성화 시) */}
-          {isEditing && (
-            <form
-              onSubmit={handleUpdateSubmit}
-              className="space-y-4 pt-4 border-t border-zinc-900"
-            >
-              <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">
-                  Nickname
-                </label>
-                <input
-                  type="text"
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                  maxLength={20}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-white focus:border-yellow-300 focus:outline-none"
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={updateProfileMutation.isPending}
-                className="rounded-lg bg-yellow-300 px-4 py-2 text-xs font-bold text-black transition hover:bg-yellow-400 disabled:opacity-50"
-              >
-                {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
-              </button>
-            </form>
-          )}
         </div>
 
         {/* Activity Summary Section (Posts, Incidents, ChatRooms) */}
-        <div className="space-y-6">
+        <div className="space-y-5 mb-12">
           <div className="flex items-center gap-2 border-b border-zinc-800">
-            <button
-              onClick={() => setActiveTab("posts")}
-              className={`pb-3 px-4 text-sm font-bold transition border-b-2 ${
-                activeTab === "posts"
-                  ? "border-yellow-300 text-yellow-300"
-                  : "cursor-pointer border-transparent text-zinc-400 hover:text-white"
-              }`}
-            >
-              My Posts
-            </button>
             <button
               onClick={() => setActiveTab("incidents")}
               className={`pb-3 px-4 text-sm font-bold transition border-b-2 ${
@@ -272,6 +166,16 @@ export default function MyProfilePage() {
               My Incidents
             </button>
             <button
+              onClick={() => setActiveTab("posts")}
+              className={`pb-3 px-4 text-sm font-bold transition border-b-2 ${
+                activeTab === "posts"
+                  ? "border-yellow-300 text-yellow-300"
+                  : "cursor-pointer border-transparent text-zinc-400 hover:text-white"
+              }`}
+            >
+              My Forums
+            </button>
+            <button
               onClick={() => setActiveTab("chats")}
               className={`pb-3 px-4 text-sm font-bold transition border-b-2 ${
                 activeTab === "chats"
@@ -279,7 +183,7 @@ export default function MyProfilePage() {
                   : "cursor-pointer border-transparent text-zinc-400 hover:text-white"
               }`}
             >
-              Chat Rooms
+              My Chats
             </button>
           </div>
 
@@ -287,50 +191,82 @@ export default function MyProfilePage() {
           <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 min-h-[200px]">
             {activeTab === "posts" && (
               <div>
-                {profile?.posts && profile.posts.length > 0 ? (
+                {myProfile?.posts && myProfile.posts.length > 0 ? (
                   <div className="space-y-3">
-                    {profile.posts.map((post) => (
+                    {myProfile.posts.map((post) => (
                       <div
                         key={post.id}
-                        className="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800"
+                        className="flex gap-3 items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800"
                       >
-                        <span className="text-sm font-medium text-zinc-200">
-                          {post.title}
-                        </span>
-                        <span className="text-xs text-zinc-500">
-                          {new Date(post.createdAt).toLocaleDateString()}
-                        </span>
+                        <div className="flex gap-3 items-center justify-start">
+                          <span className="flex gap-1 font-semibold text-xs text-zinc-300 border-yellow-300/40 border rounded-lg px-2 py-1.5 bg-zinc-900">
+                            <span>▲</span>
+                            {post._count?.upvotes}
+                          </span>
+
+                          <span className="text-sm font-semibold text-zinc-200 line-clamp-2 md:line-clamp-1">
+                            {post.title}
+                          </span>
+                        </div>
+                        <div className="flex justify-end w-28">
+                          <Link
+                            href={`/forum/${post.id}`}
+                            className=" text-xs font-bold text-yellow-300 hover:underline"
+                          >
+                            Enter &rarr;
+                          </Link>
+                        </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-zinc-500 text-center py-10">
-                    No posts written yet.
-                  </p>
+                  <div className="text-[13px] text-zinc-500 text-center pt-15">
+                    <div>No posts written yet.</div>
+                  </div>
                 )}
               </div>
             )}
 
             {activeTab === "incidents" && (
               <div>
-                {profile?.incidents && profile.incidents.length > 0 ? (
+                {myProfile?.incidents && myProfile.incidents.length > 0 ? (
                   <div className="space-y-3">
-                    {profile.incidents.map((incident) => (
+                    {myProfile.incidents.map((incident) => (
                       <div
                         key={incident.id}
                         className="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800"
                       >
-                        <span className="text-sm font-medium text-zinc-200">
-                          {incident.title}
-                        </span>
-                        <span className="text-xs rounded-md bg-yellow-300/10 px-2 py-1 font-bold text-yellow-300">
-                          {incident.status}
-                        </span>
+                        <div className="flex items-center justify-start gap-3 max-w-2xl ">
+                          <span
+                            className={`text-xs rounded-md px-2 py-1 font-bold ${
+                              incident.status === "PENDING"
+                                ? "bg-zinc-500/10 text-zinc-400 border border-zinc-800"
+                                : incident.status === "VERIFIED"
+                                  ? "bg-yellow-300/10 text-yellow-300"
+                                  : incident.status === "REJECTED"
+                                    ? "bg-red-500/10 text-red-400"
+                                    : "bg-zinc-800 text-zinc-300"
+                            }`}
+                          >
+                            {incident.status}
+                          </span>
+                          <span className="text-sm font-semibold text-zinc-200 line-clamp-2 md:line-clamp-1">
+                            {incident.title}
+                          </span>
+                        </div>
+                        <div className="flex justify-end w-28">
+                          <Link
+                            href={`/incidents/${incident.id}`}
+                            className=" text-xs font-bold text-yellow-300 hover:underline"
+                          >
+                            Enter &rarr;
+                          </Link>
+                        </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-zinc-500 text-center py-10">
+                  <p className="text-[13px] text-zinc-500 text-center  pt-15">
                     No incidents reported yet.
                   </p>
                 )}
@@ -339,28 +275,34 @@ export default function MyProfilePage() {
 
             {activeTab === "chats" && (
               <div>
-                {profile?.chatRoomParticipants &&
-                profile.chatRoomParticipants.length > 0 ? (
+                {myProfile?.chatRoomHost &&
+                myProfile.chatRoomHost.length > 0 ? (
                   <div className="space-y-3">
-                    {profile.chatRoomParticipants.map((chat) => (
+                    {myProfile.chatRoomHost.map((chat) => (
                       <div
                         key={chat.id}
-                        className="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800"
+                        className="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800  "
                       >
-                        <span className="text-sm font-medium text-zinc-200">
-                          {chat.title}
-                        </span>
+                        <div className="max-w-2xl">
+                          <div className="flex gap-2 items-center text-sm font-semibold text-zinc-200 line-clamp-1 max-w-2xl">
+                            <MessageCircleMore
+                              size={15}
+                              className="text-yellow-300"
+                            />{" "}
+                            <span>{chat.title}</span>
+                          </div>
+                        </div>
                         <Link
                           href={`/chats/${chat.id}`}
-                          className="text-xs font-bold text-yellow-300 hover:underline"
+                          className="text-xs font-bold text-yellow-300 hover:underline flex justify-end w-26"
                         >
-                          Enter Chat &rarr;
+                          Enter &rarr;
                         </Link>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-zinc-500 text-center py-10">
+                  <p className="text-[13px] text-zinc-500 text-center  pt-15">
                     No chat rooms joined yet.
                   </p>
                 )}
@@ -368,6 +310,19 @@ export default function MyProfilePage() {
             )}
           </div>
         </div>
+
+        {myProfile && (
+          <EditProfileModal
+            isOpen={isEditing}
+            onClose={() => setIsEditing(false)}
+            initialData={{
+              nickname: myProfile.nickname,
+              avatarUrl: myProfile.avatarUrl,
+              bio: myProfile.bio,
+              country: myProfile.country,
+            }}
+          />
+        )}
       </main>
 
       <FooterNavbar />

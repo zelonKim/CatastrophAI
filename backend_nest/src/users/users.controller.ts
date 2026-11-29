@@ -29,6 +29,12 @@ export class UsersController {
     return await this.usersService.getMyProfile(userId);
   }
 
+  // 내 상세 정보 조회
+  @Get('me/detail')
+  async getMyProfileDetail(@GetUser('id') userId: string) {
+    return await this.usersService.getMyProfileDetail(userId);
+  }
+
   // 내 프로필 수정
   @Patch('me')
   async updateMyProfile(

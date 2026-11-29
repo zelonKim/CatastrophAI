@@ -5,7 +5,6 @@ export interface ChatRoom {
   title: string;
   description: string;
   host: UserProfile;
-  participantsCount: number;
   lastMessage: {
     sender: string;
     avatarUrl?: string;
@@ -13,5 +12,4 @@ export interface ChatRoom {
     image?: string;
     time: string;
   };
-  isJoined?: boolean;
 }

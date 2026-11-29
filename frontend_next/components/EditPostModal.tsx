@@ -1,14 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useUpdateIncidentMutation } from "@/hooks/incident/useUpdateIncidentMutation";
-import { UpdateIncidentDto } from "@/types/incident/UpdateIncidentDto";
-
-import { INCIDENT_CATEGORIES } from "@/constants/INCIDENT_CATEGORIES";
-import { IncidentStatus } from "@/types/incident/IncidentStatus";
-import DatePickerModal from "./DatePickerModal";
-import { Calendar } from "lucide-react";
-import { COUNTRIES } from "@/constants/COUNTRIES";
 import { EditPostModalProps } from "@/types/forum/EditPostModalProps";
 import { uploadImage } from "@/api/common/uploadImage";
 import { UpdatePostDto } from "@/types/forum/pdatePostDto";

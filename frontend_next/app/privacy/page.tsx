@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
 
@@ -39,18 +37,18 @@ export default function PrivacyPage() {
         </div>
 
         {/* Privacy Content Body */}
-        <div className="mt-12 space-y-10 text-sm leading-relaxed text-zinc-300">
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-            <h2 className="text-lg font-extrabold text-white">
+        <div className="mt-12 space-y-6 text-sm leading-relaxed text-zinc-300">
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
+            <h2 className="text-lg font-extrabold text-yellow-400">
               1. Information We Collect
             </h2>
-            <p className="mt-3 text-zinc-400">
+            <p className="mt-3 text-zinc-200">
               To provide secure access and maintain community integrity,
               CatastrophAI collects minimal necessary information when you
               register, sign public pacts, report AI incidents, or participate
               in discussions:
             </p>
-            <ul className="mt-4 list-disc space-y-2 pl-5 text-zinc-400">
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-zinc-200">
               <li>
                 Account credentials (nickname, email address, country code).
               </li>
@@ -65,15 +63,15 @@ export default function PrivacyPage() {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-            <h2 className="text-lg font-extrabold text-white">
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
+            <h2 className="text-lg font-extrabold text-yellow-400">
               2. How We Use Your Information
             </h2>
-            <p className="mt-3 text-zinc-400">
+            <p className="mt-3 text-zinc-200">
               Collected information is utilized strictly for platform operations
               and advocacy coordination:
             </p>
-            <ul className="mt-4 list-disc space-y-2 pl-5 text-zinc-400">
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-zinc-200">
               <li>Verifying digital signatures on global safety pacts.</li>
               <li>
                 Facilitating real-time communication via Socket.io coordination
@@ -86,11 +84,11 @@ export default function PrivacyPage() {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-            <h2 className="text-lg font-extrabold text-white">
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
+            <h2 className="text-lg font-extrabold text-yellow-400">
               3. Data Security and Storage
             </h2>
-            <p className="mt-3 text-zinc-400">
+            <p className="mt-3 text-zinc-200">
               We employ industry-standard encryption protocols (HTTPS, secure
               token hashing) to safeguard your personal data. Public actions
               such as pact signatures and forum posts are visible in the global
@@ -98,11 +96,11 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-            <h2 className="text-lg font-extrabold text-white">
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
+            <h2 className="text-lg font-extrabold text-yellow-400">
               4. Your Data Rights
             </h2>
-            <p className="mt-3 text-zinc-400">
+            <p className="mt-3 text-zinc-200">
               You retain full control over your account data. You may request
               account deletion, withdrawal of pact signatures, or correction of
               your profile metadata at any time through your account settings or
@@ -110,12 +108,18 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-8">
-            <h2 className="text-lg font-extrabold text-white">5. Contact Us</h2>
-            <p className="mt-3 text-zinc-400">
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
+            <h2 className="text-lg font-extrabold text-yellow-400">
+              5. Contact Us
+            </h2>
+            <p className="mt-3 text-zinc-200">
               If you have any questions or concerns regarding this Privacy
               Policy or data handling practices, please reach out via our open
-              community channels or security contact desk.
+              community channels or contact email
+            </p>
+            <p className="mt-3 ms-1 font-bold text-white">
+              <span className="text-yellow-300">* Contact Email:</span>{" "}
+              ksz18601@gmail.com
             </p>
           </section>
         </div>

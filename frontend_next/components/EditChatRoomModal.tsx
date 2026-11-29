@@ -46,7 +46,11 @@ export default function EditChatRoomModal({
       description: editDescription.trim(),
     };
 
-    updateRoomMutate(updateChatRoomPayload);
+    updateRoomMutate(updateChatRoomPayload,  {
+      onSuccess: () => {
+        onClose();
+      },
+    });
   };
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

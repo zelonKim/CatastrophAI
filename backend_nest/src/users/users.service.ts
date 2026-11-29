@@ -28,10 +28,63 @@ export class UsersService {
         email: true,
         nickname: true,
         avatarUrl: true,
+        country: true,
+        role: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    return user;
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////////////////
+
+  // 내 상세 정보 조회
+  async getMyProfileDetail(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        nickname: true,
+        avatarUrl: true,
         bio: true,
         country: true,
         role: true,
         createdAt: true,
+        posts: {
+          select: {
+            id: true,
+            title: true,
+            createdAt: true,
+            _count: {
+              select: {
+                upvotes: true,
+              },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+        incidents: {
+          select: {
+            id: true,
+            title: true,
+            status: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+        chatRoomHost: {
+          select: {
+            id: true,
+            title: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        },
       },
     });
 
@@ -60,9 +113,9 @@ export class UsersService {
       where: { id: userId },
       data: {
         nickname: dto.nickname,
+        country: dto.country,
         avatarUrl: dto.avatarUrl,
         bio: dto.bio,
-        country: dto.country,
       },
       select: {
         id: true,

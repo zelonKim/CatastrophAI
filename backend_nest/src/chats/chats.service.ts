@@ -8,10 +8,14 @@ import { PrismaService } from 'prisma/prisma.service';
 import { CreateChatRoomDto } from './dto/create-chat-room.dto';
 import { UpdateChatRoomDto } from './dto/update-chat-room.dto';
 import { CreateChatMessageDto } from './dto/create-chat-message.dto';
+import { ChatsGateway } from './chats.gateway';
 
 @Injectable()
 export class ChatsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private chatsGateway: ChatsGateway,
+  ) {}
 
   //  채팅방 생성
   async createChatRoom(userId: string, dto: CreateChatRoomDto) {
@@ -20,19 +24,9 @@ export class ChatsService {
         title: dto.title,
         description: dto.description,
         hostId: userId,
-        participants: {
-          connect: { id: userId },
-        },
       },
       include: {
         host: {
-          select: {
-            id: true,
-            nickname: true,
-            avatarUrl: true,
-          },
-        },
-        participants: {
           select: {
             id: true,
             nickname: true,
@@ -46,7 +40,7 @@ export class ChatsService {
   ////////////////////////////////////////////////////////////////////////////////////////////
 
   // 전체 채팅방 목록 조회
-  async getAllChatRooms(userId?: string) {
+  async getAllChatRooms() {
     const rooms = await this.prisma.chatRoom.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
@@ -71,27 +65,17 @@ export class ChatsService {
             },
           },
         },
-        // 참여 중인 유저 목록 (조인 여부 및 인원수 확인용)
-        participants: {
-          select: {
-            id: true,
-          },
-        },
       },
     });
 
     return rooms.map((room) => {
       const lastMsg = room.messages[0];
-      const isJoined = userId
-        ? room.participants.some((p) => p.id === userId)
-        : false;
 
       return {
         id: room.id,
         title: room.title,
         description: room.description,
         host: room.host,
-        participantsCount: room.participants.length,
         lastMessage: lastMsg
           ? {
               sender: lastMsg.sender?.nickname || 'Unknown',
@@ -101,7 +85,6 @@ export class ChatsService {
               time: lastMsg.createdAt,
             }
           : null,
-        isJoined,
       };
     });
   }
@@ -114,13 +97,6 @@ export class ChatsService {
       where: { id: roomId },
       include: {
         host: {
-          select: {
-            id: true,
-            nickname: true,
-            avatarUrl: true,
-          },
-        },
-        participants: {
           select: {
             id: true,
             nickname: true,
@@ -229,7 +205,7 @@ export class ChatsService {
       throw new NotFoundException('Chat room not found.');
     }
 
-    return await this.prisma.chatMessage.create({
+    const savedMessage = await this.prisma.chatMessage.create({
       data: {
         content: dto.content,
         imageUrl: dto.imageUrl,
@@ -246,6 +222,10 @@ export class ChatsService {
         },
       },
     });
+
+    this.chatsGateway.notifyNewMessage(roomId, savedMessage);
+
+    return savedMessage;
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////
@@ -266,8 +246,12 @@ export class ChatsService {
       );
     }
 
-    return await this.prisma.chatMessage.delete({
+    await this.prisma.chatMessage.delete({
       where: { id: messageId },
     });
+
+    this.chatsGateway.notifyDeleteMessage(message.roomId, messageId);
+
+    return { message: 'Message deleted successfully.' };
   }
 }

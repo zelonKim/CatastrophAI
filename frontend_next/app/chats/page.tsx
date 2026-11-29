@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
@@ -9,9 +9,33 @@ import { useQuery } from "@tanstack/react-query";
 import { client } from "@/api/client";
 import { formatTime } from "@/utils/formatTime";
 import { Image } from "lucide-react";
+import { io } from "socket.io-client";
+import { getAllChatRooms } from "@/api/chats/getAllChatRooms";
 
 export default function ChatsPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [roomCounts, setRoomCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    const socket = io(process.env.NEXT_PUBLIC_API_URL);
+
+    socket.emit("get_all_counts");
+    socket.on("connect", () => {
+      socket.emit("get_all_counts");
+    });
+
+    socket.on("all_rooms_counts", (counts: Record<string, number>) => {
+      setRoomCounts(counts);
+    });
+
+    return () => {
+      socket.off("connect");
+      socket.off("all_rooms_counts");
+      socket.disconnect();
+    };
+  }, []);
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   const {
     data: rooms,
@@ -19,10 +43,7 @@ export default function ChatsPage() {
     isError,
   } = useQuery<ChatRoom[]>({
     queryKey: ["chatRooms"],
-    queryFn: async () => {
-      const res = await client.get("/chats/rooms");
-      return res.data;
-    },
+    queryFn: getAllChatRooms,
   });
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -149,15 +170,10 @@ export default function ChatsPage() {
                 <div>
                   {/* Active Users Badge */}
                   <div className="flex items-center justify-between">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-black px-3 py-1 text-xs font-semibold text-zinc-300">
-                      <span className="h-2 w-2 rounded-full bg-yellow-300" />
-                      <span>{room.participantsCount} online</span>
+                    <div className="inline-flex items-center gap-2 rounded-full border border-yellow-300/40 bg-zinc-900 px-2.5 py-1 text-xs font-semibold text-yellow-400">
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-yellow-300" />
+                      <span>{roomCounts[room.id] ?? 0} online</span>
                     </div>
-                    {room.isJoined && (
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-yellow-300">
-                        Joined
-                      </span>
-                    )}
                   </div>
 
                   {/* Room Title & Description */}
@@ -173,7 +189,7 @@ export default function ChatsPage() {
                     {room.description}
                   </p>
 
-                  <div className="mt-5 rounded-xl border border-zinc-800 bg-black p-3.5 text-[13px]">
+                  <div className="mt-5 rounded-xl border border-zinc-800 bg-zinc-900 p-3.5 text-[13px]">
                     {room.lastMessage ? (
                       <>
                         <div className="mb-1 flex items-center justify-between text-zinc-500">

@@ -35,8 +35,8 @@ export class ChatsController {
 
   // 전체 채팅방 목록 조회
   @Get('rooms')
-  async getAllChatRooms(@GetUser('id') userId?: string) {
-    return await this.chatService.getAllChatRooms(userId);
+  async getAllChatRooms() {
+    return await this.chatService.getAllChatRooms();
   }
 
   // 특정 채팅방 상세 조회

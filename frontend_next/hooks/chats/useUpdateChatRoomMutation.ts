@@ -17,7 +17,6 @@ export const useUpdateChatRoomMutation = (
       if (onSuccessCallback) {
         onSuccessCallback();
       }
-      alert("Chat room updated successfully.");
     },
     onError: (err: AxiosError<{ message?: string }>) => {
       alert(err.response?.data?.message || "Failed to update chat room.");

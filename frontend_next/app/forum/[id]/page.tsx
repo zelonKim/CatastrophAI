@@ -239,11 +239,11 @@ export default function ForumDetailPage() {
                         <img
                           src={cmt.author.avatarUrl}
                           alt={cmt.author.nickname}
-                          className="h-8 w-8 rounded-full object-cover border border-zinc-800"
+                          className="h-10 w-10 rounded-full object-cover border border-zinc-800"
                         />
                       ) : (
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow-300/10 border border-yellow-300/30 text-xs font-black text-yellow-300">
-                          {cmt.author?.nickname?.charAt(0).toUpperCase() || "A"}
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow-300 text-lg font-semibold text-black shadow-inner">
+                          {cmt.author?.nickname?.charAt(0).toUpperCase() || "U"}
                         </div>
                       )}
 

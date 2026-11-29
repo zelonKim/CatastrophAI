@@ -27,21 +27,21 @@ export default function CreateChatRoomPage() {
     const trimmedDescription = description.trim();
 
     if (!trimmedTitle) {
-      setErrorMessage("Please enter the chat room title.");
+      setErrorMessage("Please enter the chat room title");
       return;
     }
     if (!trimmedDescription) {
-      setErrorMessage("Please enter the chat room description.");
+      setErrorMessage("Please enter the chat room description");
       return;
     }
 
     if (trimmedTitle.length > 50) {
-      setErrorMessage("Chat room name must be at most 50 characters.");
+      setErrorMessage("Chat room name must be at most 50 characters");
       return;
     }
 
     if (trimmedDescription.length > 255) {
-      setErrorMessage("Description must be at most 255 characters.");
+      setErrorMessage("Description must be at most 255 characters");
       return;
     }
 
@@ -72,13 +72,6 @@ export default function CreateChatRoomPage() {
               Connect and converse with the global community in real-time.
             </p>
           </div>
-
-          {/* 에러 메시지 */}
-          {errorMessage && (
-            <div className="mb-6 rounded-xl bg-red-500/10 p-4 text-xs font-medium text-red-400 border border-red-500/20">
-              {errorMessage}
-            </div>
-          )}
 
           {/* 메인 카드 박스 (이미지의 노란색 포인트 보더/다크 카드 스타일 적용) */}
           <div className="rounded-2xl border border-yellow-500/30 bg-zinc-900 p-8 shadow-2xl">
@@ -111,6 +104,12 @@ export default function CreateChatRoomPage() {
                 />
               </div>
 
+              {errorMessage && (
+                <div className="mb-6  text-xs font-medium text-red-500 text-center">
+                  {errorMessage}
+                </div>
+              )}
+
               <div className="flex items-center justify-end gap-4 border-t border-zinc-800 pt-6">
                 <button
                   type="button"
@@ -124,7 +123,7 @@ export default function CreateChatRoomPage() {
                   disabled={isPending}
                   className="rounded-xl bg-yellow-300 px-8 py-3 text-sm font-extrabold text-black transition hover:bg-yellow-400 disabled:opacity-50 cursor-pointer"
                 >
-                  {isPending ? "Publishing..." : "Publish"}
+                  {isPending ? " Creating..." : "Create"}
                 </button>
               </div>
             </form>

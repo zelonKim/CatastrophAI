@@ -7,6 +7,8 @@ import { COUNTRIES } from "@/constants/COUNTRIES";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import { useSignupMutation } from "@/hooks/auth/useSignupMutation";
 import { SignupDto } from "@/types/auth/SignupDto";
+import TermsModal from "@/components/TermsModal";
+import PrivacyPolicyModal from "@/components/PrivacyPolicyModal";
 
 export default function SignUpPage() {
   const [formData, setFormData] = useState({
@@ -21,6 +23,8 @@ export default function SignUpPage() {
   });
 
   const [error, setError] = useState<string | null>(null);
+  const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -271,9 +275,9 @@ export default function SignUpPage() {
                   className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-3 text-sm text-white focus:border-yellow-300 focus:outline-none"
                 >
                   {COUNTRIES.map((c) => (
-                     <option key={c.code} value={c.name}>
-                    {c.name}
-                  </option>
+                    <option key={c.code} value={c.name}>
+                      {c.name}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -291,13 +295,17 @@ export default function SignUpPage() {
                 />
                 <span>
                   I agree to the{" "}
-                  <Link
-                    href="/terms"
-                    className="font-semibold text-white underline hover:text-yellow-300"
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setIsTermsOpen(true);
+                    }}
+                    className="cursor-pointer font-semibold text-zinc-100 underline hover:text-yellow-300"
                   >
                     Terms of Service
-                  </Link>
-                  {"  "}
+                  </button>{" "}
                   (Required)
                 </span>
               </label>
@@ -312,13 +320,17 @@ export default function SignUpPage() {
                 />
                 <span>
                   I agree to the{" "}
-                  <Link
-                    href="/privacy"
-                    className="font-semibold text-white underline hover:text-yellow-300"
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setIsPrivacyOpen(true);
+                    }}
+                    className="cursor-pointer font-semibold text-zinc-100 underline hover:text-yellow-300"
                   >
                     Privacy Policy
-                  </Link>
-                  {"  "}
+                  </button>{" "}
                   (Required)
                 </span>
               </label>
@@ -341,6 +353,13 @@ export default function SignUpPage() {
           </form>
         </div>
       </main>
+
+      <TermsModal isOpen={isTermsOpen} onClose={() => setIsTermsOpen(false)} />
+
+      <PrivacyPolicyModal
+        isOpen={isPrivacyOpen}
+        onClose={() => setIsPrivacyOpen(false)}
+      />
     </div>
   );
 }
