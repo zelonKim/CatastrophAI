@@ -4,7 +4,7 @@
 
 ---
 
-## Overview
+## 🌍 Overview
 
 **CatastrophAI** is a global, community-driven platform built to address the critical challenges of artificial intelligence safety. As AI systems become more powerful and deeply integrated into society, the risk of unprecedented incidents and systemic hazards grows.
 
@@ -12,7 +12,7 @@ CatastrophAI serves as a proactive, non-profit public interest hub where citizen
 
 ---
 
-## Key Features
+## 🔑 Key Features
 
 The platform is structured around four core pillars designed to foster transparency, accountability, and real-time collaboration:
 
