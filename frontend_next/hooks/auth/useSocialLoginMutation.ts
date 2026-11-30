@@ -1,6 +1,6 @@
 import { socialLoginApi } from "@/api/auth/socialLoginApi";
 import { setAccessToken } from "@/api/token";
-import { ServerError } from "@/types/ServerError";
+import { ServerError } from "@/types/common/ServerError";
 import { useMutation } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
@@ -16,9 +16,9 @@ export const useSocialLoginMutation = () => {
         window.dispatchEvent(new Event("auth-state-change"));
       }
       if (data.isNewUser) {
-        router.replace("/agreement"); 
+        router.replace("/agreement");
       } else {
-        router.replace("/"); 
+        router.replace("/");
       }
     },
     onError: (error: AxiosError<ServerError>) => {

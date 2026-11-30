@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import { CreatePostDto } from "@/types/forum/CreatePostDto";
 import { createPost } from "@/api/forum/createPost";
-import { ServerError } from "@/types/ServerError";
+import { ServerError } from "@/types/common/ServerError";
 
 export const useCreatePostMutation = () => {
   const queryClient = useQueryClient();

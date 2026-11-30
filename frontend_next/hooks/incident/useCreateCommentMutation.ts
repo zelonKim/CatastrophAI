@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createComment } from "@/api/incident/createComment";
 import { AxiosError } from "axios";
-import { ServerError } from "@/types/ServerError";
+import { ServerError } from "@/types/common/ServerError";
 
 export const useCreateCommentMutation = (incidentId: string) => {
   const queryClient = useQueryClient();

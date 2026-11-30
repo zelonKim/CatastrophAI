@@ -1,5 +1,5 @@
 import { deleteComment } from "@/api/incident/deleteComment";
-import { ServerError } from "@/types/ServerError";
+import { ServerError } from "@/types/common/ServerError";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 

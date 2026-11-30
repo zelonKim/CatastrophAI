@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { setAccessToken } from "@/api/token";
 import { signupApi } from "@/api/auth/signupApi";
 import { AxiosError } from "axios";
-import { ServerError } from "@/types/ServerError";
+import { ServerError } from "@/types/common/ServerError";
 
 interface UseSignupMutationProps {
   onErrorCallback?: (errorMessage: string) => void;

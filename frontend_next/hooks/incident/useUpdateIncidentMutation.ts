@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { UpdateIncidentDto } from "@/types/incident/UpdateIncidentDto";
 import { updateIncident } from "@/api/incident/updateIncident";
-import { ServerError } from "@/types/ServerError";
+import { ServerError } from "@/types/common/ServerError";
 
 export const useUpdateIncidentMutation = (incidentId: string) => {
   const queryClient = useQueryClient();

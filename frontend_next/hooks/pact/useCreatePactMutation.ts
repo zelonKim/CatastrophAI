@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import { createPact } from "@/api/pact/createPact";
-import { ServerError } from "@/types/ServerError";
+import { ServerError } from "@/types/common/ServerError";
 
 interface UseCreatePactMutationProps {
   onErrorCallback?: (errorMessage: string) => void;
