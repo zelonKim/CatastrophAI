@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { client } from "@/api/client";
@@ -24,6 +24,7 @@ import { SendMessageDto } from "@/types/chats/SendMessageDto";
 import { useDeleteMessageMutation } from "@/hooks/chats/useDeleteMessageMutation";
 
 export default function ChatRoomDetailPage() {
+  const router = useRouter();
   const { id: roomId } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
 
@@ -37,6 +38,25 @@ export default function ChatRoomDetailPage() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const hasAlerted = useRef(false);
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { data: myProfile, isPending: myProfilePending } = useQuery({
+    queryKey: ["myProfile"],
+    queryFn: getMyProfile,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (myProfilePending) return;
+
+    if (!myProfile && !hasAlerted.current) {
+      hasAlerted.current = true;
+      router.replace("/login");
+      alert("Please log in to enter chat room.");
+    }
+  }, [myProfilePending, myProfile, router]);
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -59,13 +79,6 @@ export default function ChatRoomDetailPage() {
       setIsUploading(false);
     }
   };
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  const { data: myProfile } = useQuery<UserProfile>({
-    queryKey: ["myProfile"],
-    queryFn: getMyProfile,
-    retry: false,
-  });
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

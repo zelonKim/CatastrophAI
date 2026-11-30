@@ -14,23 +14,25 @@ export class ReportService {
 
   // 신고 생성
   async createReport(reporterId: string, dto: CreateReportDto) {
-    if (reporterId === dto.targetId) {
-      throw new BadRequestException('You cannot report yourself.');
-    }
-
+    //  닉네임으로 신고할 대상 유저 찾기
     const targetUser = await this.prisma.user.findUnique({
-      where: { id: dto.targetId },
+      where: { nickname: dto.nickname },
     });
 
     if (!targetUser) {
-      throw new NotFoundException('The user to report was not found.');
+      throw new NotFoundException('The nickname to report was not found.');
+    }
+
+    // 자기 자신을 신고하는지 확인
+    if (reporterId === targetUser.id) {
+      throw new BadRequestException('You cannot report yourself.');
     }
 
     return await this.prisma.report.create({
       data: {
         reason: dto.reason,
         detail: dto.detail,
-        targetId: dto.targetId,
+        targetId: targetUser.id,
         reporterId: reporterId,
         status: ReportStatus.PENDING,
       },

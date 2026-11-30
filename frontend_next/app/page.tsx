@@ -267,7 +267,7 @@ export default function HomePage() {
                         href={`/incidents/${incident.id}`}
                         className="font-semibold text-zinc-300 hover:text-yellow-300"
                       >
-                        Read details →
+                        View details →
                       </Link>
                     </div>
                   </article>

@@ -5,7 +5,7 @@ export class SocialLoginDto {
   @IsNotEmpty()
   token!: string;
 
-  @IsIn(['google', 'apple'])
+  @IsIn(['google'])
   @IsNotEmpty()
-  provider!: 'google' | 'apple';
+  provider!: 'google';
 }

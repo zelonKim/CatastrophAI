@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
 import { client } from "@/api/client";
 import { formatDateTime } from "@/utils/formatDateTime";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { IncidentDetailResponse } from "@/types/incident/IncidentDetailResponse";
 import { useCreateCommentMutation } from "@/hooks/incident/useCreateCommentMutation";
 import { IncidentCommentDto } from "@/types/incident/IncidentCommentDto";
@@ -19,6 +19,8 @@ import { UserProfile } from "@/types/user/UserProfile";
 import { getMyProfile } from "@/api/user/getMyProfile";
 
 export default function IncidentDetailPage() {
+  const router = useRouter();
+
   const { id: incidentId } = useParams<{ id: string }>();
 
   const [commentInput, setCommentInput] = useState<string>("");
@@ -30,11 +32,23 @@ export default function IncidentDetailPage() {
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  const { data: myProfile } = useQuery<UserProfile>({
+  const hasAlerted = useRef(false);
+
+  const { data: myProfile, isPending: myProfilePending } = useQuery({
     queryKey: ["myProfile"],
     queryFn: getMyProfile,
     retry: false,
   });
+
+  useEffect(() => {
+    if (myProfilePending) return;
+
+    if (!myProfile && !hasAlerted.current) {
+      hasAlerted.current = true;
+      router.replace("/login");
+      alert("Please log in to view details.");
+    }
+  }, [myProfilePending, myProfile, router]);
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

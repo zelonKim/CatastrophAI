@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
@@ -15,8 +15,10 @@ import { useCreateCommentMutation } from "@/hooks/forum/useCreateCommentMutation
 import { useDeleteCommentMutation } from "@/hooks/forum/useDeleteCommentMutation";
 import { useUpvoteMutation } from "@/hooks/forum/useUpvoteMutation";
 import EditPostModal from "@/components/EditPostModal";
+import { getMyProfile } from "@/api/user/getMyProfile";
 
 export default function ForumDetailPage() {
+  const router = useRouter();
   const { id: postId } = useParams<{ id: string }>();
 
   const [commentInput, setCommentInput] = useState("");
@@ -25,6 +27,26 @@ export default function ForumDetailPage() {
   const handleEditPost = () => {
     setIsEditModalOpen(true);
   };
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const hasAlerted = useRef(false);
+
+  const { data: myProfile, isPending: myProfilePending } = useQuery({
+    queryKey: ["myProfile"],
+    queryFn: getMyProfile,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (myProfilePending) return;
+
+    if (!myProfile && !hasAlerted.current) {
+      hasAlerted.current = true;
+      router.replace("/login");
+      alert("Please log in to view details.");
+    }
+  }, [myProfilePending, myProfile, router]);
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

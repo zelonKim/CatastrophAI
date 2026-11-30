@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCreatePostMutation } from "@/hooks/forum/useCreatePostMutation";
 import { CreatePostDto } from "@/types/forum/CreatePostDto";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
 import { uploadImage } from "@/api/common/uploadImage";
+import { useQuery } from "@tanstack/react-query";
+import { getMyProfile } from "@/api/user/getMyProfile";
 
 export default function NewPostPage() {
   const router = useRouter();
@@ -16,6 +18,24 @@ export default function NewPostPage() {
   const [externalUrl, setExternalUrl] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+
+  const hasAlerted = useRef(false);
+
+  const { data: myProfile, isPending: myProfilePending } = useQuery({
+    queryKey: ["myProfile"],
+    queryFn: getMyProfile,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (myProfilePending) return;
+
+    if (!myProfile && !hasAlerted.current) {
+      hasAlerted.current = true;
+      router.replace("/login");
+      alert("Please log in to publish a new Post.");
+    }
+  }, [myProfilePending, myProfile, router]);
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -64,6 +84,18 @@ export default function NewPostPage() {
 
     createPostMutate(createPostPayload);
   };
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  if (myProfilePending) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#111111] text-white">
+        <main className="flex flex-1 items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-800 border-t-yellow-300" />
+        </main>
+      </div>
+    );
+  }
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

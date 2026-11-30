@@ -82,7 +82,7 @@ export default function EditProfileModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white transition"
+            className="cursor-pointer rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white transition"
           >
             <X className="h-5 w-5" />
           </button>
@@ -111,7 +111,7 @@ export default function EditProfileModal({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-xl font-bold text-zinc-500">
+                  <div className="flex h-full w-full items-center justify-center text-xl font-bold text-zinc-900 bg-yellow-300">
                     {nickname.slice(0, 1).toUpperCase() || "U"}
                   </div>
                 )}
@@ -153,7 +153,7 @@ export default function EditProfileModal({
               value={country}
               onChange={(e) => setCountry(e.target.value)}
               required
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-white focus:border-yellow-300 focus:outline-none"
+              className="cursor-pointer w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-white focus:border-yellow-300 focus:outline-none"
             >
               <option value="" disabled>
                 Select your country

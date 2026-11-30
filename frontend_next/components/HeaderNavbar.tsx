@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getAccessToken, removeAccessToken } from "@/api/token";
 import { UserProfile } from "@/types/user/UserProfile";
@@ -12,14 +12,9 @@ export default function HeaderNavbar() {
   const router = useRouter();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [hasToken, setHasToken] = useState<boolean | null>(null);
+  const pathname = usePathname();
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-  useEffect(() => {
-    getAccessToken().then((token) => {
-      setHasToken(!!token);
-    });
-  }, []);
 
   const {
     data: myProfile,
@@ -31,6 +26,27 @@ export default function HeaderNavbar() {
     enabled: hasToken === true,
     retry: false,
   });
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  useEffect(() => {
+    if (!myProfile) return;
+
+    const allowedPaths = ["/agreement", "/terms", "/privacy"];
+    if (allowedPaths.includes(pathname)) return;
+
+    if (!myProfile.termsAgreedAt || !myProfile.privacyAgreedAt) {
+      router.replace("/agreement");
+    }
+  }, [myProfile, pathname, router]);
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  
+  useEffect(() => {
+    getAccessToken().then((token) => {
+      setHasToken(!!token);
+    });
+  }, []);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

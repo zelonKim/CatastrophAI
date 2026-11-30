@@ -10,11 +10,13 @@ import { PostsModule } from './posts/posts.module';
 import { IncidentsModule } from './incidents/incidents.module';
 import { ChatsModule } from './chats/chats.module';
 import { ReportsModule } from './reports/reports.module';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
+    MailModule,
     AuthModule,
     UsersModule,
     PactModule,

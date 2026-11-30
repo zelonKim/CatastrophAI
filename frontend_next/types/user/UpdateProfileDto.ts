@@ -3,4 +3,6 @@ export interface UpdateProfileDto {
   country: string;
   avatarUrl?: string | null;
   bio?: string | null;
+  termsAgreedAt?: string | null;
+  privacyAgreedAt?: string | null;
 }

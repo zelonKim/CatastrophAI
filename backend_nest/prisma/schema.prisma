@@ -14,19 +14,19 @@ enum UserRole {
 
 // 1. 사용자 & 설정 
 model User {
-  id              String   @id @default(uuid())
-  email           String   @unique
+  id              String    @id @default(uuid())
+  email           String    @unique
   password        String?
-  nickname        String   @unique
+  nickname        String    @unique
   avatarUrl       String?
   bio             String?
   country         String
-  provider        String   @default("LOCAL") // GOOGLE, LOCAL
+  provider        String    @default("LOCAL") // GOOGLE, LOCAL
   providerId      String?
-  privacyAgreedAt DateTime
-  termsAgreedAt   DateTime
-  createdAt       DateTime @default(now())
-  role            UserRole @default(USER)
+  privacyAgreedAt DateTime?
+  termsAgreedAt   DateTime?
+  createdAt       DateTime  @default(now())
+  role            UserRole  @default(USER)
 
   signs Sign[]
 
@@ -80,8 +80,8 @@ model Post {
   content     String        @db.Text
   thumbnail   String? // 썸네일 이미지
   externalUrl String? // 외부 링크 URL
-  authorId    String
-  author      User          @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId    String?
+  author      User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
   comments    PostComment[]
   upvotes     PostUpvote[]
   createdAt   DateTime      @default(now())
@@ -93,8 +93,8 @@ model PostComment {
   content   String   @db.Text
   postId    String
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
-  authorId  String
-  author    User     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
 
   @@index([postId])
@@ -146,8 +146,8 @@ model Incident {
   impactScale String? // (예: "12,000 jobs cut", "$4.5M lost")
   sourceUrl   String? // 기사 또는 증거 링크
   status      IncidentStatus    @default(PENDING)
-  authorId    String
-  author      User              @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId    String?
+  author      User?             @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
   comments    IncidentComment[]
@@ -158,8 +158,8 @@ model IncidentComment {
   content    String   @db.Text
   incidentId String
   incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
-  authorId   String
-  author     User     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt  DateTime @default(now())
 
   @@index([incidentId])
@@ -184,7 +184,7 @@ model ChatMessage {
   imageUrl  String?
   roomId    String
   room      ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  senderId  String
+  senderId  String?
   sender    User?    @relation(fields: [senderId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
 }
@@ -194,20 +194,19 @@ model ChatMessage {
 enum ReportStatus {
   PENDING
   COMPLETED
+  REJECTED
 }
 
 // 6. 유저 신고하기
 model Report {
   id     String       @id @default(uuid())
   reason String // 신고 사유 
-  detail String? // 상세 내용
+  detail String // 상세 내용
   status ReportStatus
 
-  // 신고당한 유저 
   targetId String?
   target   User?   @relation("ReportTarget", fields: [targetId], references: [id], onDelete: SetNull)
 
-  // 신고한 유저 
   reporterId String?
   reporter   User?   @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
 

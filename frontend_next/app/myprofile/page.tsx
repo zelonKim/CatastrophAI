@@ -2,18 +2,24 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { client } from "@/api/client";
+import { useQuery } from "@tanstack/react-query";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
 import { getMyProfileDetail } from "@/api/user/getMyProfileDetail";
 import { UserProfileDetail } from "@/types/user/UserProfileDetail";
-import { MessageCircleMore } from "lucide-react";
+import {
+  Megaphone,
+  MessageCircleMore,
+  TriangleExclamationPoint,
+  UserX,
+} from "lucide-react";
 import EditProfileModal from "@/components/EditProfileModal";
+import { useDeleteMyAccountMutation } from "@/hooks/user/useDeleteMyAccountMutation";
+import ReportUserModal from "@/components/ReportUserModal";
 
 export default function MyProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
-
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"posts" | "incidents" | "chats">(
     "posts",
   );
@@ -27,6 +33,20 @@ export default function MyProfilePage() {
     queryKey: ["myProfileDetail"],
     queryFn: getMyProfileDetail,
   });
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { mutate: deleteMyAccountMutate, isPending: deleteMyAccountPending } =
+    useDeleteMyAccountMutation();
+
+  const handleDeleteMyAccount = () => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete your account? \n ⚠️This cannot be undone and your data cannot be recovered.",
+    );
+    if (!confirmed) return;
+
+    deleteMyAccountMutate();
+  };
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -308,6 +328,61 @@ export default function MyProfilePage() {
                 )}
               </div>
             )}
+          </div>
+        </div>
+
+        <div className="mb-6 flex flex-row justify-between items-center rounded-2xl border border-red-500/30 bg-zinc-950 p-6 space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold text-red-400 flex flex-row gap-2 items-center">
+              {" "}
+              <TriangleExclamationPoint size={20} />
+              Report User
+            </h2>
+            <p className="text-sm text-zinc-400 mt-1">
+              Report a user for violating our guidelines or inappropriate
+              behavior.
+            </p>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              onClick={() => setIsReportModalOpen(true)}
+              className="cursor-pointer flex items-center justify-center rounded-lg bg-red-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+            >
+              Report User
+            </button>
+          </div>
+        </div>
+
+        <ReportUserModal
+          isOpen={isReportModalOpen}
+          onClose={() => setIsReportModalOpen(false)}
+        />
+
+        <div className="mb-12 flex flex-row justify-between items-center rounded-2xl border border-red-500/30 bg-zinc-950 p-6 space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold text-red-500 flex flex-row gap-2 items-center">
+              {" "}
+              <UserX size={20} />
+              Delete Account
+            </h2>
+
+            <p className="text-sm text-zinc-400 mt-1">
+              Once you delete your account, all your data and information will
+              be permanently removed.
+            </p>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              onClick={handleDeleteMyAccount}
+              disabled={deleteMyAccountPending}
+              className="cursor-pointer flex items-center justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+            >
+              {deleteMyAccountPending ? "Deleting..." : "Delete Account"}
+            </button>
           </div>
         </div>
 

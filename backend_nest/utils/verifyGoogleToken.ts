@@ -1,4 +1,3 @@
-
 import { OAuth2Client } from 'google-auth-library';
 import { UnauthorizedException } from '@nestjs/common';
 
@@ -11,11 +10,11 @@ export async function verifyGoogleToken(idToken: string) {
     });
     const payload = ticket.getPayload();
     if (!payload || !payload.email) {
-      throw new UnauthorizedException('유효하지 않은 구글 토큰입니다.');
+      throw new UnauthorizedException('invalid google auth token');
     }
     return { email: payload.email, sub: payload.sub };
   } catch (error) {
-    console.error('구글 토큰 검증 에러', error);
-    throw new UnauthorizedException('구글 토큰 검증에 실패했습니다.');
+    console.error('google token error', error);
+    throw new UnauthorizedException('failed to verify token');
   }
 }

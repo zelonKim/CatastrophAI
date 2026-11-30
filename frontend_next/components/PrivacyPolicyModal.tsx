@@ -17,7 +17,7 @@ export default function PrivacyPolicyModal({
       {/* 모달 컨테이너 (내부 클릭 시 닫힘 방지) */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-2xl max-h-[85vh] flex-col rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl"
+        className="flex w-full max-w-md max-h-[85vh] flex-col rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-zinc-800 px-6 py-4">

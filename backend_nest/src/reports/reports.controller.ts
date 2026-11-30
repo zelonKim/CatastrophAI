@@ -17,7 +17,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { UserRole } from '@prisma/client';
 import { GetUser } from '../auth/decorators/get-user.decorator';
 
-@Controller('reports')
+@Controller('report')
 export class ReportController {
   constructor(private readonly reportService: ReportService) {}
 

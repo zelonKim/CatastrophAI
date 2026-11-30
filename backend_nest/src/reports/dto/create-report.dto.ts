@@ -1,15 +1,15 @@
-import { IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsNotEmpty,  IsString } from 'class-validator';
 
 export class CreateReportDto {
-  @IsUUID()
+  @IsString()
   @IsNotEmpty()
-  targetId!: string; 
+  nickname!: string;
 
   @IsString()
   @IsNotEmpty()
-  reason!: string; 
+  reason!: string;
 
   @IsString()
-  @IsOptional()
-  detail?: string; 
+  @IsNotEmpty()
+  detail!: string;
 }

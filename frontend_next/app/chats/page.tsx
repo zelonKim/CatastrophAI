@@ -116,7 +116,7 @@ export default function ChatsPage() {
               href="/chats/new"
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-yellow-300 px-5 py-3 text-sm font-extrabold text-black transition hover:bg-yellow-400"
             >
-              + Create Room
+              + New Chat Room
             </Link>
           </div>
         </div>

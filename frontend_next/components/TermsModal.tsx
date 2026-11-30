@@ -11,10 +11,9 @@ export default function TermsModal({ isOpen, onClose }: AgreeModalProps) {
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
     >
-      {/* 모달 컨테이너 (내부 클릭 시 닫히지 않도록 stopPropagation) */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-2xl max-h-[85vh] flex-col rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl"
+        className="flex w-full max-w-md max-h-[85vh] flex-col rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-zinc-800 px-6 py-4">

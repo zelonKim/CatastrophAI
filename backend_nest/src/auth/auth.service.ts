@@ -2,24 +2,83 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from 'prisma/prisma.service';
 import { SignupDto } from './dto/signup.dto';
 import { LoginDto } from './dto/login.dto';
-// import { verifyGoogleToken } from 'utils/verifyGoogleToken';
-// import { verifyAppleToken } from 'utils/verifyAppleToken';
-// import { SocialLoginDto } from './dto/social-login.dto';
+import { verifyGoogleToken } from 'utils/verifyGoogleToken';
+import { SocialLoginDto } from './dto/social-login.dto';
+import { MailService } from 'src/mail/mail.service';
+import { SendVerificationDto } from './dto/send-verification.dto';
+import { VerifyCodeDto } from './dto/verify-code.dto';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly mailService: MailService,
     private readonly jwtService: JwtService,
   ) {}
 
-  ////////////////////////////////////////////////////////////////////
+  private verificationStore = new Map<
+    string,
+    { code: string; expiresAt: number; verified: boolean }
+  >();
+
+  //////////////////////////////////////////////////////////////////////////////////////
+
+  // 인증번호 발송
+  async sendVerificationCode(dto: SendVerificationDto) {
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+    if (existingUser) {
+      throw new ConflictException('This email is already registered.');
+    }
+
+    // 6자리 난수 생성
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = Date.now() + 5 * 60 * 1000; // 5분 유효
+
+    this.verificationStore.set(dto.email, { code, expiresAt, verified: false });
+
+    // 메일 전송
+    await this.mailService.sendMail({
+      to: dto.email,
+      subject: '[CatastrophAI] Your Verification Code',
+      html: `<p>Your verification code is: <strong>${code}</strong> (Valid for 5 minutes)</p>`,
+    });
+
+    return { message: 'Verification code sent.' };
+  }
+
+  //////////////////////////////////////////////////////////////////////////////////////
+
+  // 인증번호 검증
+  verifyCode(dto: VerifyCodeDto) {
+    const record = this.verificationStore.get(dto.email);
+
+    if (!record) {
+      throw new BadRequestException(
+        'Please request a verification code first.',
+      );
+    }
+    if (Date.now() > record.expiresAt) {
+      this.verificationStore.delete(dto.email);
+      throw new BadRequestException('Verification code has expired.');
+    }
+    if (record.code !== dto.code) {
+      throw new BadRequestException('Invalid verification code.');
+    }
+
+    this.verificationStore.set(dto.email, { ...record, verified: true });
+    return { message: 'Email verified successfully.' };
+  }
+
+  //////////////////////////////////////////////////////////////////////////////////////
 
   async signup(dto: SignupDto) {
     if (dto.password !== dto.passwordConfirm) {
@@ -69,8 +128,18 @@ export class AuthService {
       },
     });
 
+    const record = this.verificationStore.get(dto.email);
+
+    if (!record || !record.verified) {
+      throw new BadRequestException('Email verification is required.');
+    }
+
+    // 가입 성공 후 저장소에서 기록 삭제
+    this.verificationStore.delete(dto.email);
+
     // 토큰 발급
     const payload = { sub: user.id, email: user.email, role: user.role };
+
     const accessToken = this.jwtService.sign(payload);
 
     return {
@@ -118,48 +187,48 @@ export class AuthService {
 
   ////////////////////////////////////////////////////////////////////////////////
 
-  // async socialLogin(body: SocialLoginDto) {
-  //   const { token, provider } = body;
+  async socialLogin(body: SocialLoginDto) {
+    const { token, provider } = body;
 
-  //   let email: string;
-  //   let socialId: string;
+    let email: string;
+    let providerId: string;
 
-  //   if (provider === 'google') {
-  //     const payload = await verifyGoogleToken(token);
-  //     email = payload.email;
-  //     socialId = payload.sub;
-  //   } else if (provider === 'apple') {
-  //     const payload = await verifyAppleToken(token);
-  //     email = payload.email;
-  //     socialId = payload.sub;
-  //   } else {
-  //     throw new UnauthorizedException('Unsupported social login provider.');
-  //   }
+    if (provider === 'google') {
+      const payload = await verifyGoogleToken(token);
+      email = payload.email;
+      providerId = payload.sub;
+    } else {
+      throw new UnauthorizedException('Unsupported social login provider.');
+    }
 
-  //   // DB에서 이메일 혹은 소셜 ID로 기존 회원 확인
-  //   let user = await this.prisma.user.findUnique({ where: { email } });
+    let user = await this.prisma.user.findUnique({ where: { email } });
 
-  //   let isNewUser = false;
+    let isNewUser = false;
 
-  //   if (!user) {
-  //     user = await this.prisma.user.create({
-  //       data: {
-  //         email,
-  //         provider,
-  //         socialId,
-  //         nickname: email.split('@')[0],
-  //       },
-  //     });
-  //     isNewUser = true;
-  //   } else if (!user.termsAgreedAt || !user.privacyAgreedAt) {
-  //     isNewUser = true;
-  //   }
+    if (!user) {
+      user = await this.prisma.user.create({
+        data: {
+          email,
+          provider,
+          providerId,
+          nickname: email.split('@')[0],
+          country: '',
+          privacyAgreedAt: null,
+          termsAgreedAt: null,
+        },
+      });
+      isNewUser = true;
+    } else if (!user.termsAgreedAt || !user.privacyAgreedAt) {
+      isNewUser = true;
+    }
 
-  //   const accessToken = this.jwtService.sign({ sub: user.id, email });
+    const payload = { sub: user.id, email: user.email, role: user.role };
 
-  //   return {
-  //     accessToken,
-  //     isNewUser,
-  //   };
-  // }
+    const accessToken = this.jwtService.sign(payload);
+
+    return {
+      accessToken,
+      isNewUser,
+    };
+  }
 }

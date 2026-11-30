@@ -9,15 +9,29 @@ import { useQuery } from "@tanstack/react-query";
 import { getMyProfile } from "@/api/user/getMyProfile";
 import { getPacts } from "@/api/pact/getPacts";
 import { PactItem } from "@/types/pact/PactItem";
+import { useEffect, useState } from "react";
+import { getAccessToken } from "@/api/token";
 
 export default function PactsPage() {
   const router = useRouter();
+  const [hasToken, setHasToken] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    getAccessToken().then((token) => {
+      setHasToken(!!token);
+    });
+  }, []);
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   const { data: myProfile } = useQuery<UserProfile>({
     queryKey: ["myProfile"],
     queryFn: getMyProfile,
     retry: false,
+    enabled: hasToken === true,
   });
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   const { data: pacts, isPending } = useQuery<PactItem[]>({
     queryKey: ["pacts"],

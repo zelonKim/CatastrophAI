@@ -30,6 +30,8 @@ export class UsersService {
         avatarUrl: true,
         country: true,
         role: true,
+        privacyAgreedAt: true,
+        termsAgreedAt: true,
       },
     });
 
@@ -116,6 +118,12 @@ export class UsersService {
         country: dto.country,
         avatarUrl: dto.avatarUrl,
         bio: dto.bio,
+        termsAgreedAt: dto.termsAgreedAt
+          ? new Date(dto.termsAgreedAt)
+          : undefined,
+        privacyAgreedAt: dto.privacyAgreedAt
+          ? new Date(dto.privacyAgreedAt)
+          : undefined,
       },
       select: {
         id: true,
@@ -125,6 +133,8 @@ export class UsersService {
         bio: true,
         country: true,
         role: true,
+        termsAgreedAt: true,
+        privacyAgreedAt: true,
       },
     });
   }

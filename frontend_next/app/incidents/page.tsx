@@ -79,20 +79,7 @@ export default function IncidentsPage() {
             href="/incidents/new"
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-yellow-300 px-6 py-3.5 text-sm font-extrabold text-black transition hover:bg-yellow-400"
           >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2.5}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 4.5v15m7.5-7.5h-15"
-              />
-            </svg>
-            New Incident
+            + New Incident
           </Link>
         </div>
 

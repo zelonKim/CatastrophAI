@@ -6,5 +6,6 @@ export interface UserProfile {
   bio?: string;
   country: string;
   role: "USER" | "ADMIN";
-  createdAt: string;
+  privacyAgreedAt: Date | null;
+  termsAgreedAt: Date | null;
 }

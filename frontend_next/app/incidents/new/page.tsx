@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import FooterNavbar from "@/components/FooterNavbar";
@@ -11,6 +11,8 @@ import DatePickerModal from "@/components/DatePickerModal";
 import { COUNTRIES } from "@/constants/COUNTRIES";
 import { INCIDENT_CATEGORIES } from "@/constants/INCIDENT_CATEGORIES";
 import { Calendar } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { getMyProfile } from "@/api/user/getMyProfile";
 
 export default function NewIncidentPage() {
   const router = useRouter();
@@ -25,6 +27,23 @@ export default function NewIncidentPage() {
   const [sourceUrl, setSourceUrl] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isDateModalOpen, setIsDateModalOpen] = useState(false);
+  const hasAlerted = useRef(false);
+
+  const { data: myProfile, isPending: myProfilePending } = useQuery({
+    queryKey: ["myProfile"],
+    queryFn: getMyProfile,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (myProfilePending) return;
+
+    if (!myProfile && !hasAlerted.current) {
+      hasAlerted.current = true;
+      alert("Please log in to submit a new incident.");
+      router.replace("/login");
+    }
+  }, [myProfilePending, myProfile, router]);
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -88,6 +107,17 @@ export default function NewIncidentPage() {
     createIncidentMutate(createIncidentPayload);
   };
 
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  if (myProfilePending) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#111111] text-white">
+        <main className="flex flex-1 items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-800 border-t-yellow-300" />
+        </main>
+      </div>
+    );
+  }
   /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   return (

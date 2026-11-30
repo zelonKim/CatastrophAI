@@ -1,4 +1,4 @@
-import { IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsOptional, IsString } from 'class-validator';
 
 export class UpdateUserDto {
   @IsString()
@@ -16,4 +16,12 @@ export class UpdateUserDto {
   @IsString()
   @IsOptional()
   country?: string;
+
+  @IsDateString()
+  @IsOptional()
+  termsAgreedAt?: string;
+
+  @IsDateString()
+  @IsOptional()
+  privacyAgreedAt?: string;
 }
