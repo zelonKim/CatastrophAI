@@ -2,7 +2,7 @@
 
 import { getIncidents } from "@/api/incident/getIncidents";
 import { getPacts } from "@/api/pact/getPacts";
-import { removeAccessToken } from "@/api/token";
+import { getAccessToken, removeAccessToken } from "@/api/token";
 import { getMyProfile } from "@/api/user/getMyProfile";
 import FooterNavbar from "@/components/FooterNavbar";
 import HeaderNavbar from "@/components/HeaderNavbar";
@@ -16,6 +16,9 @@ import { useEffect, useState } from "react";
 
 export default function HomePage() {
   const [showDeactivatedModal, setShowDeactivatedModal] = useState(false);
+  const [hasToken, setHasToken] = useState<boolean | null>(null);
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   const { data: latestPact, isPending: pactPending } = useQuery({
     queryKey: ["pacts"],
@@ -38,9 +41,16 @@ export default function HomePage() {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+  useEffect(() => {
+    getAccessToken().then((token) => {
+      setHasToken(!!token);
+    });
+  }, []);
+
   const { data: myProfile } = useQuery<UserProfile>({
     queryKey: ["myProfile"],
     queryFn: getMyProfile,
+    enabled: hasToken === true,
   });
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////
