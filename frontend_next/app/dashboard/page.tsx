@@ -258,10 +258,10 @@ export default function AdminDashboardPage() {
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
               placeholder="Search Reports..."
-              className="pl-10 w-full md:w-80 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-yellow-400 focus:outline-none"
+              className="pl-10  rounded-lg border border-zinc-700 bg-zinc-900 w-full sm:w-64 px-3 py-1.5  text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-yellow-400 focus:outline-none"
             />
             <svg
-              className="absolute left-3.5 top-2.5 h-4 w-4 text-zinc-500"
+              className="absolute left-3.5 top-2 h-4 w-4 text-zinc-500"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -374,13 +374,13 @@ export default function AdminDashboardPage() {
             )}
           </div>
 
-          <aside className="rounded-xl border border-zinc-800 bg-zinc-900/90 p-5 h-fit">
-            <h2 className="text-base font-bold text-white border-b border-zinc-800 pb-3">
+          <aside className="rounded-xl border border-zinc-800 bg-zinc-900/90 p-5 ">
+            <h2 className="text-base font-bold text-white border-b border-zinc-800 pb-3 ">
               Report Details
             </h2>
 
             {!selectedReport ? (
-              <p className="text-sm text-zinc-500 py-8 text-center">
+              <p className="text-sm text-zinc-500  text-center py-16">
                 Select a report row to inspect full details.
               </p>
             ) : (
@@ -534,10 +534,10 @@ export default function AdminDashboardPage() {
                   value={userSearchKeyword}
                   onChange={(e) => setUserSearchKeyword(e.target.value)}
                   placeholder="Search Users..."
-                  className="pl-10 w-full sm:w-64 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-yellow-400 focus:outline-none"
+                  className="pl-10  rounded-lg border border-zinc-700 bg-zinc-900 w-full sm:w-64 px-3 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-yellow-400 focus:outline-none"
                 />
                 <svg
-                  className="absolute left-3.5 top-2.5 h-4 w-4 text-zinc-500"
+                  className="absolute left-3.5 top-2 h-4 w-4 text-zinc-500"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
