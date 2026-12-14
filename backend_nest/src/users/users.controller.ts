@@ -9,6 +9,7 @@ import {
   UseInterceptors,
   UploadedFile,
   BadRequestException,
+  Param,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -17,6 +18,10 @@ import { GetUser } from '../auth/decorators/get-user.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Express } from 'express';
 import 'multer';
+import { Roles } from 'src/auth/decorators/roles.decorator';
+import { UserRole } from '@prisma/client';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { UpdateUserDeactivatedDto } from './dto/update-user-deactivated.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('users')
@@ -57,6 +62,7 @@ export class UsersController {
     };
   }
 
+  // 이미지 업로드
   @Post('image')
   @UseInterceptors(FileInterceptor('image'))
   async uploadImage(
@@ -73,5 +79,24 @@ export class UsersController {
       success: true,
       imageUrl,
     };
+  }
+
+  // 전체 유저 조회 (관리자 전용)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @Get('all')
+  async getAllUsers() {
+    return await this.usersService.getAllUsers();
+  }
+
+  // 회원 비활성화 상태변경 (관리자 전용)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @Patch(':id/deactivated')
+  async updateUserDeactivated(
+    @Param('id') userId: string,
+    @Body() dto: UpdateUserDeactivatedDto,
+  ) {
+    return await this.usersService.updateUserDeactivated(userId, dto);
   }
 }

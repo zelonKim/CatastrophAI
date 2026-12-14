@@ -41,7 +41,7 @@ export default function HeaderNavbar() {
   }, [myProfile, pathname, router]);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  
+
   useEffect(() => {
     getAccessToken().then((token) => {
       setHasToken(!!token);
@@ -132,11 +132,23 @@ export default function HeaderNavbar() {
                   </button>
                   <div className="h-0.5 bg-zinc-900 mx-2 my-1"></div>
                   <button
-                    onClick={() => router.push("myprofile")}
+                    onClick={() => router.push("/myprofile")}
                     className="cursor-pointer  w-full rounded-lg px-3 py-2 text-center text-sm font-bold text-white transition hover:bg-zinc-900"
                   >
                     My profile
                   </button>
+
+                  {myProfile.role === "ADMIN" && (
+                    <>
+                      <div className="h-0.5 bg-zinc-900 mx-2 my-1"></div>
+                      <button
+                        onClick={() => router.push("/dashboard")}
+                        className="cursor-pointer  w-full rounded-lg px-3 py-2 text-center text-sm font-bold text-white transition hover:bg-zinc-900"
+                      >
+                        Dashboard
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
             </div>

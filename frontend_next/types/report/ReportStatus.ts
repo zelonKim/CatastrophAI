@@ -1,0 +1,1 @@
+export type ReportStatus = "PENDING" | "COMPLETED" | "REJECTED";

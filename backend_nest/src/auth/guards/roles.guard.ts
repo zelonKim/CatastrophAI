@@ -28,14 +28,14 @@ export class RolesGuard implements CanActivate {
     const { user } = context.switchToHttp().getRequest();
 
     if (!user) {
-      throw new ForbiddenException('인증 정보가 존재하지 않습니다.');
+      throw new ForbiddenException('Authentication credentials not found.');
     }
 
     // 유저의 role이 허용된 roles 목록에 포함되어 있는지 검증
     const hasRole = requiredRoles.includes(user.role);
 
     if (!hasRole) {
-      throw new ForbiddenException('접근 권한이 없습니다.');
+      throw new ForbiddenException('Access denied.');
     }
 
     return true;

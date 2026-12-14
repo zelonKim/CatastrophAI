@@ -11,6 +11,7 @@ import { R2_CLIENT } from 'utils/r2.provider';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import type { Express } from 'express';
 import 'multer';
+import { UpdateUserDeactivatedDto } from './dto/update-user-deactivated.dto';
 
 @Injectable()
 export class UsersService {
@@ -32,6 +33,7 @@ export class UsersService {
         role: true,
         privacyAgreedAt: true,
         termsAgreedAt: true,
+        deactivated: true,
       },
     });
 
@@ -56,6 +58,7 @@ export class UsersService {
         bio: true,
         country: true,
         role: true,
+        deactivated: true,
         createdAt: true,
         posts: {
           select: {
@@ -158,6 +161,7 @@ export class UsersService {
 
   ////////////////////////////////////////////////////////////////////////////////////////////
 
+  // 이미지 업로드
   async uploadImage(
     userId: string,
     file: Express.Multer.File,
@@ -179,5 +183,62 @@ export class UsersService {
       console.error('R2 Upload Error:', error);
       throw new InternalServerErrorException('error in uploading image');
     }
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////////////////
+
+  // 전체 유저 조회 (관리자 전용)
+  async getAllUsers() {
+    return await this.prisma.user.findMany({
+      select: {
+        id: true,
+        email: true,
+        nickname: true,
+        avatarUrl: true,
+        country: true,
+        provider: true,
+        role: true,
+        deactivated: true,
+        createdAt: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////////////////
+
+  // 회원 비활성화 상태변경 (관리자 전용)
+  async updateUserDeactivated(userId: string, dto: UpdateUserDeactivatedDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, deactivated: true },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    const updatedUser = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        deactivated: dto.deactivated,
+      },
+      select: {
+        id: true,
+        email: true,
+        nickname: true,
+        role: true,
+        deactivated: true,
+      },
+    });
+
+    return {
+      message: `User account ${
+        updatedUser.deactivated ? 'deactivated' : 'activated'
+      } successfully.`,
+      user: updatedUser,
+    };
   }
 }

@@ -8,4 +8,5 @@ export interface UserProfile {
   role: "USER" | "ADMIN";
   privacyAgreedAt: Date | null;
   termsAgreedAt: Date | null;
+  deactivated: boolean;
 }

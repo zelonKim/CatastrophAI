@@ -2,15 +2,21 @@
 
 import { getIncidents } from "@/api/incident/getIncidents";
 import { getPacts } from "@/api/pact/getPacts";
+import { removeAccessToken } from "@/api/token";
+import { getMyProfile } from "@/api/user/getMyProfile";
 import FooterNavbar from "@/components/FooterNavbar";
 import HeaderNavbar from "@/components/HeaderNavbar";
 import { IncidentItem } from "@/types/incident/IncidentItem";
+import { UserProfile } from "@/types/user/UserProfile";
 import { calculatePercent } from "@/utils/calculatePercent";
 import { formatDateTime } from "@/utils/formatDateTime";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function HomePage() {
+  const [showDeactivatedModal, setShowDeactivatedModal] = useState(false);
+
   const { data: latestPact, isPending: pactPending } = useQuery({
     queryKey: ["pacts"],
     queryFn: getPacts,
@@ -29,6 +35,26 @@ export default function HomePage() {
   const recentValidIncidents = incidents
     .filter((item) => item.status === "VERIFIED" || item.status === "PENDING")
     .slice(0, 3);
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  const { data: myProfile } = useQuery<UserProfile>({
+    queryKey: ["myProfile"],
+    queryFn: getMyProfile,
+  });
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  useEffect(() => {
+    if (myProfile?.deactivated) {
+      setShowDeactivatedModal(true);
+    }
+  }, [myProfile]);
+
+  const handleConfirmDeactivated = () => {
+    removeAccessToken();
+    window.location.href = "/login";
+  };
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -322,6 +348,38 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {showDeactivatedModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div className="w-full max-w-md rounded-xl border border-zinc-800 bg-zinc-950 p-6 shadow-2xl">
+              <div className="inline-flex items-center gap-2 rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-rose-400">
+                Account Restricted
+              </div>
+              <h3 className="mt-3 text-lg font-bold text-white">
+                🚫 Your account has been deactivated
+              </h3>
+              <p className="mt-2 text-sm text-zinc-400">
+                Your account has been deactivated by an administrator. <br />
+                If you would like to submit an appeal, please contact us at{" "}
+                <a
+                  href="mailto:ksz18601@gmail.com"
+                  className="underline text-zinc-300 hover:text-yellow-300"
+                >
+                  ksz18601@gmail.com
+                </a>
+              </p>
+              <div className="mt-6 flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleConfirmDeactivated}
+                  className="cursor-pointer rounded-lg bg-yellow-400 px-4 py-2 text-sm font-semibold text-black hover:bg-yellow-300 transition"
+                >
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
 
       <FooterNavbar />
